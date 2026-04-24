@@ -1,5 +1,14 @@
 import type { Stake, StakeKind } from "@/types"
-import { DollarSign, Megaphone, Scale, UserMinus, Swords, HandCoins } from "lucide-react"
+import {
+  DollarSign,
+  Megaphone,
+  Scale,
+  UserMinus,
+  Swords,
+  HandCoins,
+  Rocket,
+  Gavel,
+} from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 // Stakes are publicly-documented financial or institutional interests an entity
@@ -62,6 +71,22 @@ export const STAKE_META: Record<
     description:
       "Runs or ran a commercial product, venture, or platform that competes with (or positions itself against) the AI systems being critiqued. Commercial success depends on the critique landing.",
   },
+  "vc-backed-founder": {
+    label: "VC-backed AI founder",
+    shortLabel: "vc",
+    icon: Rocket,
+    tone: "#22d3ee",
+    description:
+      "Founded or co-founded a VC-backed AI venture while publicly critiquing rival AI approaches. The venture's commercial premise is often the critique itself (e.g., 'pure deep learning won't work, therefore buy my hybrid approach').",
+  },
+  "former-employer-party": {
+    label: "Former employer is a named party",
+    shortLabel: "ex-party",
+    icon: Gavel,
+    tone: "#fdba74",
+    description:
+      "A previous employer is currently a named plaintiff or defendant in AI-related litigation or regulatory action. Relevant to weighing positions that bear on the former employer's legal exposure or brand.",
+  },
 }
 
 export const STAKES_BY_ENTITY: Record<string, Stake[]> = {
@@ -106,11 +131,19 @@ export const STAKES_BY_ENTITY: Record<string, Stake[]> = {
       kind: "ex-ai-employer",
       note: "Fired from Google in Dec 2020 over the Stochastic Parrots paper; DAIR Institute was founded in part in response.",
     },
+    {
+      kind: "former-employer-party",
+      note: "Google / Alphabet is a named defendant in multiple AI-training-data and AI-overviews cases, and subject of active US DOJ and EU AI/antitrust actions — giving her advocacy a layered relationship to her former employer's legal exposure.",
+    },
   ],
   "alex-hanna": [
     {
       kind: "ex-ai-employer",
       note: "Left Google to join DAIR in 2022 after the Gebru firing; a specific institutional rupture informs the work.",
+    },
+    {
+      kind: "former-employer-party",
+      note: "Google / Alphabet is a named party in AI-training-data litigation and AI-related regulatory action.",
     },
   ],
   "meredith-whittaker": [
@@ -121,6 +154,10 @@ export const STAKES_BY_ENTITY: Record<string, Stake[]> = {
     {
       kind: "competing-product",
       note: "Signal Foundation positions itself as a privacy-preserving alternative to the surveillance-data economy she critiques.",
+    },
+    {
+      kind: "former-employer-party",
+      note: "Google / Alphabet is a named party in multiple AI-related legal and regulatory actions post-dating her departure.",
     },
   ],
   signal: [
@@ -143,6 +180,10 @@ export const STAKES_BY_ENTITY: Record<string, Stake[]> = {
     {
       kind: "competing-product",
       note: "Founded Geometric Intelligence (acquired by Uber, 2016), a symbolic-AI startup positioned against pure deep learning.",
+    },
+    {
+      kind: "vc-backed-founder",
+      note: "Co-founded Robust.AI (2019), a VC-backed AI robotics company (~$22.5M raised per Crunchbase/TechCrunch). Commercial thesis rests on hybrid / non-LLM approaches to intelligence — the same position he argues publicly.",
     },
   ],
   "erik-hoel": [

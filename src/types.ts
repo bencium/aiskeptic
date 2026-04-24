@@ -60,6 +60,8 @@ export type StakeKind =
   | "litigant"
   | "ex-ai-employer"
   | "competing-product"
+  | "vc-backed-founder"
+  | "former-employer-party"
 
 export interface Stake {
   kind: StakeKind
