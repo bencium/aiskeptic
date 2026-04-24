@@ -8,13 +8,15 @@ import FundingFlowView from "@/components/FundingFlow"
 import NarrativeView from "@/components/NarrativeView"
 import ExplainerView from "@/components/ExplainerView"
 import GlobalMapView from "@/components/GlobalMap"
+import TimelineView from "@/components/TimelineView"
 import { ENTITIES } from "@/data/entities"
 import { CLUSTERS } from "@/data/clusters"
 import { FUNDING_FLOWS } from "@/data/fundingFlows"
 import { NARRATIVES } from "@/data/narratives"
+import { TIMELINE_EVENTS } from "@/data/timeline"
 import type { Cluster, Entity } from "@/types"
 import { cn } from "@/lib/utils"
-import { Network, List, Info, GitBranch, Quote, BookOpen, Globe } from "lucide-react"
+import { Network, List, Info, GitBranch, Quote, BookOpen, Globe, Clock } from "lucide-react"
 
 function App() {
   // Force dark mode
@@ -23,7 +25,7 @@ function App() {
   }, [])
 
   const [tab, setTab] = useState<
-    "graph" | "index" | "funding" | "narratives" | "explainer" | "map"
+    "graph" | "index" | "funding" | "narratives" | "explainer" | "map" | "timeline"
   >("graph")
   const [activeCluster, setActiveCluster] = useState<Cluster | "all">("all")
   const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null)
@@ -83,6 +85,7 @@ function App() {
         />
         <Stat label="funding flows" value={FUNDING_FLOWS.length} />
         <Stat label="narratives" value={NARRATIVES.length} />
+        <Stat label="timeline events" value={TIMELINE_EVENTS.length} />
       </div>
 
       {/* Filter row */}
@@ -137,6 +140,13 @@ function App() {
         >
           Global Map
         </TabButton>
+        <TabButton
+          active={tab === "timeline"}
+          onClick={() => setTab("timeline")}
+          icon={<Clock className="h-3.5 w-3.5" />}
+        >
+          Timeline
+        </TabButton>
         <div className="flex-1" />
       </div>
 
@@ -168,6 +178,9 @@ function App() {
         )}
         {tab === "map" && (
           <GlobalMapView activeCluster={activeCluster} onOpenEntity={setSelectedEntity} />
+        )}
+        {tab === "timeline" && (
+          <TimelineView activeCluster={activeCluster} onOpenEntity={setSelectedEntity} />
         )}
       </div>
 
