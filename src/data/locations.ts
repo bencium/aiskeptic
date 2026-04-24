@@ -54,6 +54,13 @@ export const LOCATIONS: Record<string, GeoLocation> = {
   "goldman-sachs": { city: "New York", country: "USA", lat: 40.71, lon: -74.01 },
   "mit-tech-review": { city: "Cambridge (MA)", country: "USA", lat: 42.37, lon: -71.11 },
   sequoia: { city: "Menlo Park", country: "USA", lat: 37.45, lon: -122.18 },
+  // CHT / humane-tech cluster
+  "tristan-harris": { city: "San Francisco", country: "USA", lat: 37.77, lon: -122.42 },
+  "aza-raskin": { city: "San Francisco", country: "USA", lat: 37.77, lon: -122.42 },
+  cht: { city: "San Francisco", country: "USA", lat: 37.77, lon: -122.42 },
+  "your-undivided-attention": { city: "San Francisco", country: "USA", lat: 37.77, lon: -122.42 },
+  "yuval-harari": { city: "Jerusalem", country: "Israel", lat: 31.78, lon: 35.22 },
+  "mo-gawdat": { city: "Dubai", country: "UAE", lat: 25.2, lon: 55.27 },
 }
 
 export function locationFor(id: string): GeoLocation | undefined {

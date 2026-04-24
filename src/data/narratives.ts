@@ -103,7 +103,7 @@ export const NARRATIVES: Narrative[] = [
     cluster: "x-risk",
     summary:
       "Sufficiently capable AI systems may pursue goals misaligned with human values, resist correction, and cause catastrophic or irreversible harm. Alignment is currently unsolved. Treat this as a top global priority.",
-    elevatedBy: ["eliezer-yudkowsky", "miri", "fli", "cais", "pause-ai"],
+    elevatedBy: ["eliezer-yudkowsky", "miri", "fli", "cais", "pause-ai", "tristan-harris", "aza-raskin", "cht", "your-undivided-attention", "yuval-harari", "mo-gawdat"],
   },
   {
     id: "n-pause-moratorium",
@@ -111,7 +111,7 @@ export const NARRATIVES: Narrative[] = [
     cluster: "x-risk",
     summary:
       "An international pause or treaty should halt training of models more capable than current frontier systems until alignment and governance catch up.",
-    elevatedBy: ["fli", "pause-ai", "eliezer-yudkowsky"],
+    elevatedBy: ["fli", "pause-ai", "eliezer-yudkowsky", "cht", "tristan-harris", "aza-raskin", "yuval-harari"],
   },
   {
     id: "n-performer-consent",

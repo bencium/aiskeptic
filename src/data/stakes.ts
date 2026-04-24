@@ -260,6 +260,41 @@ export const STAKES_BY_ENTITY: Record<string, Stake[]> = {
       note: "Filed or joined multiple AI-training-data lawsuits on behalf of members.",
     },
   ],
+  "tristan-harris": [
+    {
+      kind: "ex-ai-employer",
+      note: "Former Google Design Ethicist; departure is central to his 'insider warning' framing.",
+    },
+    {
+      kind: "publishes-for-revenue",
+      note: "Paid speaking + book/media deals + CHT salary are the economic surface of his public position.",
+    },
+  ],
+  cht: [
+    {
+      kind: "donor-dependent",
+      note: "Nonprofit funded by foundation grants + individual donors. Specific donor concentration disclosed on humanetech.com/finances.",
+    },
+  ],
+  "aza-raskin": [
+    { kind: "publishes-for-revenue", note: "Via CHT salary + speaking." },
+  ],
+  "yuval-harari": [
+    {
+      kind: "publishes-for-revenue",
+      note: "'Sapiens' author. Book royalties and speaking fees are substantial. AI-risk positioning sells books.",
+    },
+  ],
+  "mo-gawdat": [
+    {
+      kind: "ex-ai-employer",
+      note: "Former Chief Business Officer at Google X; ex-Google framing is central to his credibility pitch.",
+    },
+    {
+      kind: "publishes-for-revenue",
+      note: "'Scary Smart' book, 'Slo Mo' podcast, paid speaking, 'Diary of a CEO' appearances. AI-alarm positioning drives book + speaking revenue in a dedicated way.",
+    },
+  ],
 }
 
 export function stakesFor(entityId: string): Stake[] {

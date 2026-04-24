@@ -92,13 +92,33 @@ export const TIMELINE_EVENTS: TLEvent[] = [
     intensity: 4,
   },
   {
+    id: "ev-ai-dilemma",
+    narrativeId: "n-extinction-risk",
+    date: "2023-03-09",
+    label: "'The AI Dilemma' talk (Harris / Raskin)",
+    summary:
+      "Tristan Harris and Aza Raskin deliver 'The AI Dilemma' to an invited audience; video hits YouTube shortly after and goes viral. Establishes the public template for AI-risk discourse that the FLI Pause letter builds on three weeks later.",
+    amplifierIds: ["tristan-harris", "aza-raskin", "cht", "your-undivided-attention"],
+    intensity: 5,
+  },
+  {
+    id: "ev-harari-nyt",
+    narrativeId: "n-pause-moratorium",
+    date: "2023-03-24",
+    label: "Harari/Harris/Raskin NYT op-ed",
+    summary:
+      "'You Can Have the Blue Pill or the Red Pill, and We're Out of Blue Pills' — Yuval Harari, Tristan Harris, and Aza Raskin co-author NYT op-ed arguing AI is hijacking the operating system of civilization.",
+    amplifierIds: ["yuval-harari", "tristan-harris", "aza-raskin", "cht"],
+    intensity: 4,
+  },
+  {
     id: "ev-fli-pause",
     narrativeId: "n-pause-moratorium",
     date: "2023-03-29",
     label: "FLI 'Pause Giant AI Experiments' open letter",
     summary:
-      "Future of Life Institute publishes widely-signed open letter calling for a 6-month pause on training of AI models more powerful than GPT-4.",
-    amplifierIds: ["fli", "eliezer-yudkowsky"],
+      "Future of Life Institute publishes widely-signed open letter calling for a 6-month pause on training of AI models more powerful than GPT-4. Signatories include Harris, Raskin, Harari, Musk, Wozniak, Bengio.",
+    amplifierIds: ["fli", "eliezer-yudkowsky", "cht", "tristan-harris", "yuval-harari"],
     intensity: 5,
   },
   {
@@ -307,7 +327,7 @@ export const ACTIVITY_SPANS: ActivitySpan[] = [
     start: "2023-04",
     end: "2026-04",
     intensity: 2,
-    amplifierIds: ["eliezer-yudkowsky", "miri", "fli", "cais", "pause-ai"],
+    amplifierIds: ["eliezer-yudkowsky", "miri", "fli", "cais", "pause-ai", "cht", "tristan-harris", "your-undivided-attention", "mo-gawdat"],
     note: "X-risk advocacy sustained after 2023 peak.",
   },
   {
@@ -316,8 +336,8 @@ export const ACTIVITY_SPANS: ActivitySpan[] = [
     start: "2023-04",
     end: "2026-04",
     intensity: 2,
-    amplifierIds: ["pause-ai", "fli"],
-    note: "PauseAI protests continue.",
+    amplifierIds: ["pause-ai", "fli", "cht", "tristan-harris"],
+    note: "PauseAI protests continue; CHT sustains humane-tech framing.",
   },
   {
     id: "sp-harm-baseline",

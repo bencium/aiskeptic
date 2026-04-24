@@ -96,6 +96,18 @@ export const EXPLAINERS_BY_CLUSTER: Record<Cluster, Explainer[]> = {
       body:
         "Open Philanthropy is the grantmaking vehicle primarily funded by Dustin Moskovitz (Facebook co-founder) and Cari Tuna via Good Ventures. Its 'potential risks from advanced AI' program has funded MIRI, CAIS, and many aligned researchers — making it the structural center of x-risk-focused AI-safety work.\n\nStated mission: maximize impact-per-dollar on important problems. Founders and staff hold strong priors about AI risk; the grantmaking reflects those priors.\n\nStakes: the organization's priorities are effectively set by one donor family. If you want to understand why x-risk-focused research is so well-resourced compared to harms research, Open Phil is a large part of the answer.",
     },
+    {
+      entityId: "tristan-harris",
+      headline: "The ex-Googler who made 'humane technology' a movement",
+      body:
+        "Tristan Harris was Google's Design Ethicist until he left around 2015 to argue publicly that the attention economy was an intentional design choice, not a neutral outcome. He co-founded the Center for Humane Technology in 2018. In March 2023 he and Aza Raskin gave a talk called 'The AI Dilemma' that went viral on YouTube days before FLI published its Pause letter — it's arguably where the modern public AI-risk discourse starts.\n\nHis framing is distinctive: not quite Yudkowsky's 'superintelligence will kill us' and not quite Gebru's 'current harms to marginalized people are the issue.' It's closer to: 'social media's rollout was the training run; we saw what unchecked optimization did; AI will do that a hundred times over if we don't govern it now.' He testified at Schumer's AI Insight Forum in September 2023.\n\nStakes: ex-Google credential is central to how he gets a hearing. CHT is his income and his platform. The position and the paycheck are fully aligned — not as a criticism, just as a fact.",
+    },
+    {
+      entityId: "mo-gawdat",
+      headline: "Ex-Google X executive selling 'Scary Smart' to general audiences",
+      body:
+        "Mo Gawdat was Chief Business Officer at Google X (the moonshot lab) until 2018. His 2021 book 'Scary Smart' argues that AI is inevitable and imminent, and that humanity should 'raise' it well — framed partly in spiritual/humanist terms after his son's death. He hosts the 'Slo Mo' podcast and has become a fixture on Steven Bartlett's 'Diary of a CEO', which reaches tens of millions.\n\nWhat he represents in this atlas: the mainstream-podcast channel of AI-skepticism. The Gebru/Bender audience is academic; the Yudkowsky audience is rationalist-internet. Gawdat reaches general audiences who don't follow AI news and wouldn't read a FLI open letter — often the first time they encounter the idea that AI is a civilizational question.\n\nStakes: ex-Google credential is the platform. 'Scary Smart' book sales + paid speaking + podcast revenue are the economic structure around the position. His reception is mixed — some see him as important awareness-raising, others see him as theatrical and sensationalist. Both can be true.",
+    },
   ],
   labor: [
     {

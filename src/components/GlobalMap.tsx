@@ -18,7 +18,7 @@ const MAP_W = 1440
 const MAP_H = 720
 // Crop: longitudes -140..40 (= 180deg), latitudes 20..65 (= 45deg)
 const LON_MIN = -140
-const LON_MAX = 40
+const LON_MAX = 60
 const LAT_MIN = 20
 const LAT_MAX = 65
 const LON_RANGE = LON_MAX - LON_MIN

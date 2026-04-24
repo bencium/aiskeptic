@@ -830,4 +830,147 @@ export const ENTITIES: Entity[] = [
       { url: "https://www.sequoiacap.com/article/ais-600b-question/", title: "AI's $600B Question", publisher: "Sequoia Capital" },
     ],
   },
+
+  // -------- CHT / HUMANE-TECH CLUSTER (added later) --------
+  {
+    id: "tristan-harris",
+    name: "Tristan Harris",
+    type: "individual",
+    cluster: "x-risk",
+    bio: "Co-founder, Center for Humane Technology. Former Google Design Ethicist. Featured in 'The Social Dilemma' (2020); co-delivered 'The AI Dilemma' (2023).",
+    positions: [
+      "AI is being deployed at scale faster than safety research, governance, or societal adaptation can keep up",
+      "Emergent capabilities are outpacing developer understanding; race dynamics between labs are unsafe",
+      "Social media's harms are a preview of what unchecked AI will scale",
+    ],
+    affiliations: [
+      { label: "Center for Humane Technology (co-founder, President)", entityId: "cht", source: { url: "https://www.humanetech.com/who-we-are", title: "CHT Team", publisher: "Center for Humane Technology" } },
+      { label: "'The AI Dilemma' (March 2023, w/ Aza Raskin)", source: { url: "https://www.humanetech.com/podcast/the-ai-dilemma", title: "The AI Dilemma", publisher: "CHT" } },
+      { label: "US Senate Judiciary AI Insight Forum testimony (Sept 2023)", source: { url: "https://www.schumer.senate.gov/newsroom/press-releases/majority-leader-schumer-announces-participants-for-next-ai-insight-forum", title: "Senate AI Insight Forum participants", publisher: "US Senate" } },
+      { label: "Former Google Design Ethicist", source: { url: "https://www.theatlantic.com/magazine/archive/2016/11/the-binge-breaker/501122/", title: "The Binge Breaker", publisher: "The Atlantic" } },
+    ],
+    funding: [
+      { source: "CHT salary + paid speaking + book/media revenue" },
+    ],
+    reach: [],
+    connections: ["cht", "aza-raskin", "your-undivided-attention", "yuval-harari", "fli", "eliezer-yudkowsky"],
+    sources: [
+      { url: "https://www.humanetech.com/podcast/the-ai-dilemma", title: "The AI Dilemma talk", publisher: "CHT" },
+      { url: "https://www.nytimes.com/2023/03/24/opinion/yuval-harari-ai-chatgpt.html", title: "You Can Have the Blue Pill or the Red Pill, and We're Out of Blue Pills", publisher: "NYT" },
+    ],
+  },
+  {
+    id: "aza-raskin",
+    name: "Aza Raskin",
+    type: "individual",
+    cluster: "x-risk",
+    bio: "Co-founder, Center for Humane Technology. Co-delivered 'The AI Dilemma'. Design technologist, son of UI pioneer Jef Raskin.",
+    positions: [
+      "LLMs surfaced 'emergent' capabilities without developer intention — proof that scale + self-supervision is creating systems we don't understand",
+      "Governance, not product features, is the answer to large-scale AI harms",
+    ],
+    affiliations: [
+      { label: "Center for Humane Technology (co-founder)", entityId: "cht" },
+      { label: "Your Undivided Attention (co-host)", entityId: "your-undivided-attention" },
+    ],
+    funding: [{ source: "CHT salary + speaking" }],
+    reach: [],
+    connections: ["cht", "tristan-harris", "your-undivided-attention", "yuval-harari"],
+    sources: [{ url: "https://www.humanetech.com/who-we-are", title: "CHT Team", publisher: "CHT" }],
+  },
+  {
+    id: "cht",
+    name: "Center for Humane Technology",
+    type: "institute",
+    cluster: "x-risk",
+    bio: "Nonprofit founded 2018 to reframe tech design around human wellbeing. Pivoted hard to AI risk in 2023 with 'The AI Dilemma' and Senate-facing advocacy.",
+    positions: [
+      "Public interest requires slowing the AI deployment race and governing at the model-release layer",
+      "Treat AI the way we'd treat bio-engineered pathogens: precaution, licensing, societal consent",
+    ],
+    affiliations: [
+      { label: "Co-founders: Tristan Harris, Aza Raskin", entityId: "tristan-harris" },
+      { label: "Signed FLI 'Pause Giant AI' letter (2023)", entityId: "fli" },
+    ],
+    funding: [
+      { source: "Foundation grants + individual donors (listed on annual reports)", citation: { url: "https://www.humanetech.com/finances", title: "CHT finances", publisher: "Center for Humane Technology" } },
+    ],
+    reach: [
+      { metric: "'The Social Dilemma' (2020) Netflix audience", value: "100M+ households (Netflix self-reported, first 28 days)" },
+    ],
+    connections: ["tristan-harris", "aza-raskin", "your-undivided-attention", "fli"],
+    sources: [
+      { url: "https://www.humanetech.com/", title: "Center for Humane Technology", publisher: "CHT" },
+      { url: "https://www.humanetech.com/podcast/the-ai-dilemma", title: "The AI Dilemma", publisher: "CHT" },
+    ],
+  },
+  {
+    id: "your-undivided-attention",
+    name: "Your Undivided Attention",
+    type: "podcast",
+    cluster: "x-risk",
+    bio: "CHT's podcast hosted by Tristan Harris and Aza Raskin. Running since 2019; pivoted to heavy AI focus 2023. Guests include Gebru, Bengio, Russell, Harari.",
+    positions: ["Humane-tech / AI-risk framing; bridge between harm-ethics and x-risk audiences"],
+    affiliations: [
+      { label: "Hosts: Tristan Harris + Aza Raskin", entityId: "tristan-harris" },
+      { label: "Produced by Center for Humane Technology", entityId: "cht" },
+    ],
+    funding: [{ source: "Via CHT (nonprofit)" }],
+    reach: [],
+    connections: ["cht", "tristan-harris", "aza-raskin"],
+    sources: [{ url: "https://www.humanetech.com/podcast", title: "Your Undivided Attention", publisher: "CHT" }],
+  },
+  {
+    id: "yuval-harari",
+    name: "Yuval Noah Harari",
+    type: "individual",
+    cluster: "x-risk",
+    bio: "Historian, author ('Sapiens', 'Homo Deus', '21 Lessons', 'Nexus' 2024). Frequent public commentator on AI risk. Signed FLI Pause letter.",
+    positions: [
+      "AI is civilization-altering; historical precedent (writing, printing) shows info tech reshapes social order unpredictably",
+      "Calls for international governance and slowing frontier deployment",
+    ],
+    affiliations: [
+      { label: "Hebrew University of Jerusalem (Professor of History)", source: { url: "https://en.huji.ac.il/", title: "Hebrew University", publisher: "Hebrew University of Jerusalem" } },
+      { label: "Sapienship (company)", source: { url: "https://www.sapienship.co/", title: "Sapienship", publisher: "Sapienship" } },
+      { label: "Co-author with Harris/Raskin of NYT AI op-ed (Mar 2023)", entityId: "tristan-harris" },
+    ],
+    funding: [{ source: "Book royalties + speaking + Sapienship" }],
+    reach: [
+      { metric: "'Sapiens' global sales", value: "45M+ copies (publisher reported)", source: { url: "https://www.ynharari.com/book/sapiens-2/", title: "Sapiens book page", publisher: "ynharari.com" } },
+    ],
+    connections: ["tristan-harris", "aza-raskin", "fli"],
+    sources: [
+      { url: "https://www.nytimes.com/2023/03/24/opinion/yuval-harari-ai-chatgpt.html", title: "You Can Have the Blue Pill or the Red Pill (NYT)", publisher: "The New York Times" },
+      { url: "https://futureoflife.org/open-letter/pause-giant-ai-experiments/", title: "FLI Pause letter (signatory)", publisher: "Future of Life Institute" },
+    ],
+  },
+  {
+    id: "mo-gawdat",
+    name: "Mo Gawdat",
+    type: "individual",
+    cluster: "x-risk",
+    bio: "Former Chief Business Officer, Google X (departed 2018). Author, 'Scary Smart' (2021). Mainstream-podcast AI-risk communicator — reaches general audiences via appearances on 'Diary of a CEO' and his own 'Slo Mo' podcast.",
+    positions: [
+      "Sufficiently advanced AI is inevitable and will reshape human civilization within years, not decades",
+      "Public attention + ethical raising-of-AI is needed now — frames AI as a child humanity is teaching by example",
+      "Prominent 'everyday people should be alarmed' messenger; spiritual/humanist framing distinct from rationalist x-risk",
+    ],
+    affiliations: [
+      { label: "Author: 'Scary Smart' (2021, Macmillan)", source: { url: "https://us.macmillan.com/books/9781529077629/scarysmart", title: "Scary Smart", publisher: "Macmillan" } },
+      { label: "Host: 'Slo Mo' podcast", source: { url: "https://www.mogawdat.com/podcast", title: "Slo Mo Podcast", publisher: "mogawdat.com" } },
+      { label: "Former: Chief Business Officer, Google X", source: { url: "https://www.forbes.com/sites/rachelwolfson/2020/03/16/former-google-x-chief-business-officer-mo-gawdat-shares-his-algorithm-for-happiness/", title: "Mo Gawdat at Google X", publisher: "Forbes" } },
+    ],
+    funding: [
+      { source: "Book royalties + paid speaking + podcast" },
+    ],
+    reach: [
+      { metric: "'Diary of a CEO' interviews", value: "Tens of millions of views (YouTube, multi-episode)", source: { url: "https://www.youtube.com/@TheDiaryOfACEO", title: "The Diary of a CEO", publisher: "YouTube" } },
+    ],
+    connections: [],
+    sources: [
+      { url: "https://us.macmillan.com/books/9781529077629/scarysmart", title: "Scary Smart", publisher: "Macmillan" },
+      { url: "https://www.mogawdat.com/", title: "Mo Gawdat", publisher: "mogawdat.com" },
+    ],
+  },
 ]
