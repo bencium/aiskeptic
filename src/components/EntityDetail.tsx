@@ -3,7 +3,10 @@ import type { Entity } from "@/types"
 import { ENTITIES } from "@/data/entities"
 import { clusterById } from "@/data/clusters"
 import { stakesFor, STAKE_META } from "@/data/stakes"
-import { ExternalLink, ArrowUpRight, X } from "lucide-react"
+import { feedsFor, type EntityFeed } from "@/data/feeds"
+import { fetchLatest, type LatestPost } from "@/lib/feeds"
+import { useQuery } from "@tanstack/react-query"
+import { ExternalLink, ArrowUpRight, X, Rss, Radio } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -64,6 +67,12 @@ export default function EntityDetail({ entity, onClose, onOpenEntity }: Props) {
               <h2 className="text-xl font-semibold tracking-tight">{entity.name}</h2>
               <p className="text-[13px] text-[#a8abb3] mt-2 leading-relaxed">{entity.bio}</p>
             </div>
+
+            {feedsFor(entity.id).length > 0 && (
+              <Section label="Most recent activity">
+                <LatestPostCard feed={feedsFor(entity.id)[0]} />
+              </Section>
+            )}
 
             {stakesFor(entity.id).length > 0 && (
               <Section label="Publicly-documented stakes">
@@ -246,4 +255,98 @@ function SourceLink({ s }: { s: { url: string; title: string; publisher?: string
       <ExternalLink className="h-3 w-3" />
     </a>
   )
+}
+
+function LatestPostCard({ feed }: { feed: EntityFeed }) {
+  const key = feed.kind === "bluesky" ? `bsky:${feed.handle}` : `rss:${feed.url}`
+  const q = useQuery({
+    queryKey: ["feed", key],
+    queryFn: ({ signal }) => fetchLatest(feed, signal),
+    staleTime: 5 * 60 * 1000, // 5 min
+    retry: 1,
+  })
+
+  const Icon = feed.kind === "bluesky" ? Radio : Rss
+  const sourceLabel = feed.label
+
+  if (q.isLoading) {
+    return (
+      <div className="bg-[#0d0e10] border border-[#1f2125] rounded p-3 flex items-center gap-2">
+        <Icon className="h-3.5 w-3.5 text-[#808389] animate-pulse" />
+        <span className="font-mono text-[11px] text-[#808389]">
+          fetching {sourceLabel}…
+        </span>
+      </div>
+    )
+  }
+
+  const post: LatestPost | null | undefined = q.data
+  if (q.isError || !post) {
+    return (
+      <div className="bg-[#0d0e10] border border-[#1f2125] rounded p-3 space-y-1">
+        <div className="flex items-center gap-2">
+          <Icon className="h-3.5 w-3.5 text-[#808389]" />
+          <span className="font-mono text-[11px] text-[#808389]">
+            {sourceLabel} · live fetch unavailable
+          </span>
+        </div>
+        <div className="font-mono text-[10px] text-[#55575e] pl-5 leading-snug">
+          External feeds are blocked in the preview sandbox; they'll populate on the deployed site.
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <a
+      href={post.url || "#"}
+      target={post.url ? "_blank" : undefined}
+      rel="noopener noreferrer"
+      className="group block bg-[#0d0e10] border border-[#1f2125] rounded p-4 hover:border-[#2a2d33] transition-colors"
+    >
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.15em] uppercase text-[#a8abb3]">
+          <Icon className="h-3 w-3 text-[#f59e0b]" />
+          {sourceLabel}
+          {post.source === "bluesky" && <span className="text-[#808389]">/ bsky</span>}
+          {post.source === "rss" && <span className="text-[#808389]">/ rss</span>}
+        </div>
+        {post.published && (
+          <span className="font-mono text-[10px] text-[#808389]">
+            {formatRelative(post.published)}
+          </span>
+        )}
+      </div>
+      <div className="text-[13px] text-[#e8e6e0] font-medium leading-snug group-hover:text-[#f59e0b] transition-colors">
+        {post.title}
+      </div>
+      {post.snippet && post.snippet !== post.title && (
+        <div className="text-[12px] text-[#a8abb3] mt-1.5 leading-relaxed line-clamp-3">
+          {post.snippet}
+        </div>
+      )}
+      {post.url && (
+        <div className="flex items-center gap-1 mt-2 font-mono text-[10px] text-[#808389] group-hover:text-[#f59e0b] transition-colors">
+          read <ExternalLink className="h-3 w-3" />
+        </div>
+      )}
+    </a>
+  )
+}
+
+function formatRelative(iso: string): string {
+  const then = new Date(iso).getTime()
+  if (isNaN(then)) return iso.slice(0, 10)
+  const now = Date.now()
+  const s = Math.max(0, Math.floor((now - then) / 1000))
+  if (s < 60) return `${s}s ago`
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}m ago`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}h ago`
+  const d = Math.floor(h / 24)
+  if (d < 30) return `${d}d ago`
+  const mo = Math.floor(d / 30)
+  if (mo < 12) return `${mo}mo ago`
+  return `${Math.floor(mo / 12)}y ago`
 }
