@@ -9,14 +9,26 @@ import NarrativeView from "@/components/NarrativeView"
 import ExplainerView from "@/components/ExplainerView"
 import GlobalMapView from "@/components/GlobalMap"
 import TimelineView from "@/components/TimelineView"
+import SignatoriesView from "@/components/SignatoriesView"
 import { ENTITIES } from "@/data/entities"
 import { CLUSTERS } from "@/data/clusters"
 import { FUNDING_FLOWS } from "@/data/fundingFlows"
 import { NARRATIVES } from "@/data/narratives"
 import { TIMELINE_EVENTS } from "@/data/timeline"
+import { OPEN_LETTERS } from "@/data/openLetters"
 import type { Cluster, Entity } from "@/types"
 import { cn } from "@/lib/utils"
-import { Network, List, Info, GitBranch, Quote, BookOpen, Globe, Clock } from "lucide-react"
+import {
+  Network,
+  List,
+  Info,
+  GitBranch,
+  Quote,
+  BookOpen,
+  Globe,
+  Clock,
+  FileText,
+} from "lucide-react"
 
 function App() {
   // Force dark mode
@@ -25,7 +37,14 @@ function App() {
   }, [])
 
   const [tab, setTab] = useState<
-    "graph" | "index" | "funding" | "narratives" | "explainer" | "map" | "timeline"
+    | "graph"
+    | "index"
+    | "funding"
+    | "narratives"
+    | "explainer"
+    | "map"
+    | "timeline"
+    | "signatories"
   >("graph")
   const [activeCluster, setActiveCluster] = useState<Cluster | "all">("all")
   const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null)
@@ -86,6 +105,7 @@ function App() {
         <Stat label="funding flows" value={FUNDING_FLOWS.length} />
         <Stat label="narratives" value={NARRATIVES.length} />
         <Stat label="timeline events" value={TIMELINE_EVENTS.length} />
+        <Stat label="open letters" value={OPEN_LETTERS.length} />
       </div>
 
       {/* Filter row */}
@@ -147,6 +167,13 @@ function App() {
         >
           Timeline
         </TabButton>
+        <TabButton
+          active={tab === "signatories"}
+          onClick={() => setTab("signatories")}
+          icon={<FileText className="h-3.5 w-3.5" />}
+        >
+          Signatories
+        </TabButton>
         <div className="flex-1" />
       </div>
 
@@ -182,6 +209,7 @@ function App() {
         {tab === "timeline" && (
           <TimelineView activeCluster={activeCluster} onOpenEntity={setSelectedEntity} />
         )}
+        {tab === "signatories" && <SignatoriesView onOpenEntity={setSelectedEntity} />}
       </div>
 
       <EntityDetail

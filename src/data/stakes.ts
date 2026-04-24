@@ -295,6 +295,44 @@ export const STAKES_BY_ENTITY: Record<string, Stake[]> = {
       note: "'Scary Smart' book, 'Slo Mo' podcast, paid speaking, 'Diary of a CEO' appearances. AI-alarm positioning drives book + speaking revenue in a dedicated way.",
     },
   ],
+  "geoffrey-hinton": [
+    {
+      kind: "ex-ai-employer",
+      note: "Departure from Google (May 2023) was explicitly motivated by his need to speak about AI risks without his employer's imprimatur. Not a grievance departure — a stated conscience departure.",
+    },
+  ],
+  "stuart-russell": [
+    {
+      kind: "publishes-for-revenue",
+      note: "'Human Compatible' book + standard AI textbook royalties + CHAI grants are all commercially aligned with his x-risk framing.",
+    },
+  ],
+  "yoshua-bengio": [
+    {
+      kind: "donor-dependent",
+      note: "Mila / FLI / government AI-safety commissioning are intertwined sources. His chair of the International AI Safety Report is government-funded; FLI is an advisory relationship.",
+    },
+  ],
+  "helen-toner": [
+    {
+      kind: "ex-ai-employer",
+      note: "Former OpenAI board member; the November 2023 Altman removal she participated in is one of the defining governance disputes at a named party in AI-training litigation.",
+    },
+    {
+      kind: "former-employer-party",
+      note: "OpenAI is a named defendant in NYT v. Microsoft/OpenAI and Authors Guild v. OpenAI; her insider perspective on governance has layered context.",
+    },
+    {
+      kind: "donor-dependent",
+      note: "CSET is itself publicly-documented as Open Philanthropy-funded — so she sits inside the same broader x-risk-adjacent philanthropic ecosystem as MIRI and CAIS.",
+    },
+  ],
+  "daniel-schmachtenberger": [
+    {
+      kind: "publishes-for-revenue",
+      note: "Consilience Project + paid speaking + podcast appearances are the revenue surface around his civilizational-critique positioning.",
+    },
+  ],
 }
 
 export function stakesFor(entityId: string): Stake[] {

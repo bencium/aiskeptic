@@ -102,6 +102,26 @@ export const TIMELINE_EVENTS: TLEvent[] = [
     intensity: 5,
   },
   {
+    id: "ev-hinton-leaves-google",
+    narrativeId: "n-extinction-risk",
+    date: "2023-05-01",
+    label: "Hinton leaves Google to warn about AI",
+    summary:
+      "Geoffrey Hinton — 'godfather of deep learning' and Turing Award winner — announces via the New York Times that he has resigned from Google expressly to speak publicly about the risks of the AI technology he helped create.",
+    amplifierIds: ["geoffrey-hinton"],
+    intensity: 5,
+  },
+  {
+    id: "ev-toner-altman",
+    narrativeId: "n-extinction-risk",
+    date: "2023-11-17",
+    label: "OpenAI board ousts Altman (Toner was a voting member)",
+    summary:
+      "The OpenAI board — including Helen Toner — votes to fire Sam Altman over governance concerns. Altman is reinstated within five days, but the episode exposes how little public visibility the x-risk wing of OpenAI's leadership had. Toner later gave public interviews on the board's rationale.",
+    amplifierIds: ["helen-toner", "ed-zitron", "karen-hao"],
+    intensity: 5,
+  },
+  {
     id: "ev-harari-nyt",
     narrativeId: "n-pause-moratorium",
     date: "2023-03-24",
@@ -118,7 +138,7 @@ export const TIMELINE_EVENTS: TLEvent[] = [
     label: "FLI 'Pause Giant AI Experiments' open letter",
     summary:
       "Future of Life Institute publishes widely-signed open letter calling for a 6-month pause on training of AI models more powerful than GPT-4. Signatories include Harris, Raskin, Harari, Musk, Wozniak, Bengio.",
-    amplifierIds: ["fli", "eliezer-yudkowsky", "cht", "tristan-harris", "yuval-harari"],
+    amplifierIds: ["fli", "eliezer-yudkowsky", "cht", "tristan-harris", "yuval-harari", "stuart-russell", "yoshua-bengio"],
     intensity: 5,
   },
   {
@@ -148,7 +168,7 @@ export const TIMELINE_EVENTS: TLEvent[] = [
     label: "CAIS extinction-risk statement",
     summary:
       "Center for AI Safety publishes a one-sentence statement: 'Mitigating the risk of extinction from AI should be a global priority alongside other societal-scale risks.' Signed by major AI-lab CEOs.",
-    amplifierIds: ["cais", "eliezer-yudkowsky", "fli"],
+    amplifierIds: ["cais", "eliezer-yudkowsky", "fli", "geoffrey-hinton", "yoshua-bengio", "stuart-russell"],
     intensity: 5,
   },
   {
@@ -327,7 +347,7 @@ export const ACTIVITY_SPANS: ActivitySpan[] = [
     start: "2023-04",
     end: "2026-04",
     intensity: 2,
-    amplifierIds: ["eliezer-yudkowsky", "miri", "fli", "cais", "pause-ai", "cht", "tristan-harris", "your-undivided-attention", "mo-gawdat"],
+    amplifierIds: ["eliezer-yudkowsky", "miri", "fli", "cais", "pause-ai", "cht", "tristan-harris", "your-undivided-attention", "mo-gawdat", "geoffrey-hinton", "stuart-russell", "yoshua-bengio", "helen-toner", "daniel-schmachtenberger"],
     note: "X-risk advocacy sustained after 2023 peak.",
   },
   {
