@@ -1,7 +1,11 @@
 import { ENTITIES } from "@/data/entities"
 import { CLUSTERS } from "@/data/clusters"
 
-export default function Header() {
+interface Props {
+  onOpenPalette?: () => void
+}
+
+export default function Header({ onOpenPalette }: Props) {
   const edges = ENTITIES.reduce((acc, e) => acc + e.connections.length, 0) / 2
   return (
     <div className="border-b border-[#1f2125] bg-[#0d0e10] sticky top-0 z-30">
@@ -29,6 +33,15 @@ export default function Header() {
           <span className="hidden md:inline">
             last updated <span className="text-[#a8abb3]">2026-04-24</span>
           </span>
+          {onOpenPalette && (
+            <button
+              onClick={onOpenPalette}
+              className="ml-2 flex items-center gap-1.5 border border-[#1f2125] hover:border-[#2a2d33] rounded px-2 py-1 text-[#a8abb3] hover:text-[#e8e6e0] transition-colors"
+            >
+              <span>search</span>
+              <kbd className="bg-[#1f2125] rounded px-1 text-[10px] text-[#e8e6e0]">⌘K</kbd>
+            </button>
+          )}
         </div>
       </div>
     </div>

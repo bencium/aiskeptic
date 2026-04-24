@@ -11,6 +11,7 @@ interface Props {
   onOpenEntity: (e: Entity) => void
   query: string
   onQueryChange: (v: string) => void
+  amplifierFilter?: string[] | null
 }
 
 const TYPE_LABELS: Record<EntityType, string> = {
@@ -25,13 +26,23 @@ const TYPE_LABELS: Record<EntityType, string> = {
 
 type SortKey = "name" | "type" | "cluster" | "connections" | "funding"
 
-export default function EntityTable({ activeCluster, onOpenEntity, query, onQueryChange }: Props) {
+export default function EntityTable({
+  activeCluster,
+  onOpenEntity,
+  query,
+  onQueryChange,
+  amplifierFilter,
+}: Props) {
   const [typeFilter, setTypeFilter] = useState<EntityType | "all">("all")
   const [sortKey, setSortKey] = useState<SortKey>("name")
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
 
   const rows = useMemo(() => {
     let list = ENTITIES
+    if (amplifierFilter) {
+      const set = new Set(amplifierFilter)
+      list = list.filter((e) => set.has(e.id))
+    }
     if (activeCluster !== "all") list = list.filter((e) => e.cluster === activeCluster)
     if (typeFilter !== "all") list = list.filter((e) => e.type === typeFilter)
     if (query.trim()) {
@@ -54,7 +65,7 @@ export default function EntityTable({ activeCluster, onOpenEntity, query, onQuer
       return sortDir === "asc" ? cmp : -cmp
     })
     return sorted
-  }, [activeCluster, typeFilter, query, sortKey, sortDir])
+  }, [activeCluster, typeFilter, query, sortKey, sortDir, amplifierFilter])
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(sortDir === "asc" ? "desc" : "asc")

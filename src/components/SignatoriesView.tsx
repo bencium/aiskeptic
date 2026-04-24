@@ -7,10 +7,20 @@ import { ExternalLink, FileText, Users, Network } from "lucide-react"
 
 interface Props {
   onOpenEntity: (e: Entity) => void
+  amplifierFilter?: string[] | null
 }
 
-export default function SignatoriesView({ onOpenEntity }: Props) {
+export default function SignatoriesView({ onOpenEntity, amplifierFilter }: Props) {
+  const ampSet = amplifierFilter ? new Set(amplifierFilter) : null
   const overlaps = useMemo(() => atlasMultisigners(), [])
+  const filteredLetters = useMemo(() => {
+    if (!ampSet) return OPEN_LETTERS
+    return OPEN_LETTERS.filter(
+      (l) =>
+        l.atlasSignatories.some((id) => ampSet.has(id)) ||
+        (l.endorsers ?? []).some((id) => ampSet.has(id))
+    )
+  }, [ampSet])
 
   return (
     <div className="flex-1 bg-[#0d0e10] flex flex-col">
@@ -34,9 +44,14 @@ export default function SignatoriesView({ onOpenEntity }: Props) {
 
       <div className="flex-1 overflow-auto">
         <div className="max-w-[1200px] mx-auto px-6 py-6 space-y-6">
-          {OPEN_LETTERS.map((letter) => (
+          {filteredLetters.map((letter) => (
             <LetterCard key={letter.id} letter={letter} onOpenEntity={onOpenEntity} />
           ))}
+          {filteredLetters.length === 0 && (
+            <div className="font-mono text-[12px] text-[#808389] py-8 text-center">
+              No letters include the filtered amplifiers.
+            </div>
+          )}
 
           {overlaps.length > 0 && (
             <section className="mt-8">

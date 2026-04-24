@@ -9,6 +9,7 @@ import { MapPin } from "lucide-react"
 interface Props {
   activeCluster: Cluster | "all"
   onOpenEntity: (e: Entity) => void
+  amplifierFilter?: string[] | null
 }
 
 // Equirectangular map: simple and accurate for a sparse dataset like this.
@@ -30,8 +31,9 @@ function project(lat: number, lon: number): { x: number; y: number } {
   return { x, y }
 }
 
-export default function GlobalMapView({ activeCluster, onOpenEntity }: Props) {
+export default function GlobalMapView({ activeCluster, onOpenEntity, amplifierFilter }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const ampSet = amplifierFilter ? new Set(amplifierFilter) : null
 
   // Group entities by city (same lat/lon) and offset markers in a stack
   const markers = useMemo(() => {
@@ -126,6 +128,7 @@ export default function GlobalMapView({ activeCluster, onOpenEntity }: Props) {
 
   const isDimmed = (id: string, cluster: Cluster) => {
     if (activeCluster !== "all" && cluster !== activeCluster) return true
+    if (ampSet && !ampSet.has(id)) return true
     if (hoveredId && !relatedIds!.has(id)) return true
     return false
   }

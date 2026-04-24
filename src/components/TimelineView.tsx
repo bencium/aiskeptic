@@ -13,12 +13,13 @@ import { NARRATIVES } from "@/data/narratives"
 import { CLUSTERS, clusterById } from "@/data/clusters"
 import { ENTITIES } from "@/data/entities"
 import type { Cluster, Entity } from "@/types"
-import { ExternalLink, X } from "lucide-react"
+import { ExternalLink, X, Filter } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Props {
   activeCluster: Cluster | "all"
   onOpenEntity: (e: Entity) => void
+  onSetAmplifierFilter?: (label: string, entityIds: string[]) => void
 }
 
 const CELL_W = 14
@@ -28,7 +29,11 @@ const LABEL_W = 260
 const TOP_PAD = 70
 const BOT_PAD = 24
 
-export default function TimelineView({ activeCluster, onOpenEntity }: Props) {
+export default function TimelineView({
+  activeCluster,
+  onOpenEntity,
+  onSetAmplifierFilter,
+}: Props) {
   const [selectedEvent, setSelectedEvent] = useState<TLEvent | null>(null)
   const [hover, setHover] = useState<{ narrativeId: string; month: string } | null>(null)
 
@@ -311,6 +316,7 @@ export default function TimelineView({ activeCluster, onOpenEntity }: Props) {
             event={selectedEvent}
             onClose={() => setSelectedEvent(null)}
             onOpenEntity={onOpenEntity}
+            onSetAmplifierFilter={onSetAmplifierFilter}
           />
         )}
       </div>
@@ -328,10 +334,12 @@ function EventDetail({
   event,
   onClose,
   onOpenEntity,
+  onSetAmplifierFilter,
 }: {
   event: TLEvent
   onClose: () => void
   onOpenEntity: (e: Entity) => void
+  onSetAmplifierFilter?: (label: string, entityIds: string[]) => void
 }) {
   const n = NARRATIVES.find((x) => x.id === event.narrativeId)!
   const c = clusterById(n.cluster)!
@@ -392,6 +400,24 @@ function EventDetail({
                 </button>
               )
             })}
+          </div>
+        </div>
+      )}
+
+      {onSetAmplifierFilter && amps.length > 0 && (
+        <div className="px-4 py-3 border-t border-[#1f2125]">
+          <button
+            onClick={() => {
+              onSetAmplifierFilter(event.label, event.amplifierIds)
+              onClose()
+            }}
+            className="w-full flex items-center justify-center gap-2 bg-[#f59e0b]/10 hover:bg-[#f59e0b]/20 border border-[#f59e0b]/40 rounded px-3 py-2 text-[12px] font-medium text-[#f59e0b] transition-colors"
+          >
+            <Filter className="h-3.5 w-3.5" />
+            Filter atlas by these {amps.length} amplifiers
+          </button>
+          <div className="font-mono text-[10px] text-[#808389] mt-1.5 text-center">
+            updates graph, table, narratives, map, signatories
           </div>
         </div>
       )}

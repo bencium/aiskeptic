@@ -10,6 +10,7 @@ interface Props {
   onOpenEntity: (e: Entity) => void
   hoveredEntityId: string | null
   onHover: (id: string | null) => void
+  amplifierFilter?: string[] | null
 }
 
 interface Node {
@@ -65,7 +66,9 @@ export default function NetworkGraph({
   onOpenEntity,
   hoveredEntityId,
   onHover,
+  amplifierFilter,
 }: Props) {
+  const ampSet = amplifierFilter ? new Set(amplifierFilter) : null
   const svgRef = useRef<SVGSVGElement>(null)
   const [nodes, setNodes] = useState<Node[]>([])
   const [edges, setEdges] = useState<Edge[]>([])
@@ -231,6 +234,7 @@ export default function NetworkGraph({
     if (activeCluster !== "all" && n.cluster !== activeCluster) return true
     if (q && !n.entity.name.toLowerCase().includes(q) && !n.entity.bio.toLowerCase().includes(q))
       return true
+    if (ampSet && !ampSet.has(n.entity.id)) return true
     return false
   }
 

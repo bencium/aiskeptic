@@ -10,19 +10,29 @@ import { Quote, Users } from "lucide-react"
 interface Props {
   activeCluster: Cluster | "all"
   onOpenEntity: (e: Entity) => void
+  amplifierFilter?: string[] | null
 }
 
-export default function NarrativeView({ activeCluster, onOpenEntity }: Props) {
+export default function NarrativeView({
+  activeCluster,
+  onOpenEntity,
+  amplifierFilter,
+}: Props) {
   const grouped = useMemo(() => {
+    const ampSet = amplifierFilter ? new Set(amplifierFilter) : null
     const clusters =
       activeCluster === "all" ? CLUSTERS : CLUSTERS.filter((c) => c.id === activeCluster)
     return clusters
       .map((c) => ({
         cluster: c,
-        narratives: NARRATIVES.filter((n) => n.cluster === c.id),
+        narratives: NARRATIVES.filter(
+          (n) =>
+            n.cluster === c.id &&
+            (!ampSet || n.elevatedBy.some((id) => ampSet.has(id)))
+        ),
       }))
       .filter((g) => g.narratives.length > 0)
-  }, [activeCluster])
+  }, [activeCluster, amplifierFilter])
 
   return (
     <div className="flex-1 bg-[#0d0e10] flex flex-col">

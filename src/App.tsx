@@ -10,6 +10,7 @@ import ExplainerView from "@/components/ExplainerView"
 import GlobalMapView from "@/components/GlobalMap"
 import TimelineView from "@/components/TimelineView"
 import SignatoriesView from "@/components/SignatoriesView"
+import CommandPalette from "@/components/CommandPalette"
 import { ENTITIES } from "@/data/entities"
 import { CLUSTERS } from "@/data/clusters"
 import { FUNDING_FLOWS } from "@/data/fundingFlows"
@@ -51,6 +52,11 @@ function App() {
   const [query, setQuery] = useState("")
   const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null)
   const [showAbout, setShowAbout] = useState(false)
+  const [amplifierFilter, setAmplifierFilter] = useState<{
+    label: string
+    entityIds: string[]
+  } | null>(null)
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   const filteredCount = ENTITIES.filter(
     (e) => activeCluster === "all" || e.cluster === activeCluster
@@ -62,7 +68,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#0d0e10] text-[#e8e6e0] font-[Inter,sans-serif] flex flex-col">
-      <Header />
+      <Header onOpenPalette={() => setPaletteOpen(true)} />
 
       {/* Title block */}
       <div className="border-b border-[#1f2125] px-6 py-6">
@@ -177,6 +183,30 @@ function App() {
         <div className="flex-1" />
       </div>
 
+      {/* Cross-tab amplifier filter banner */}
+      {amplifierFilter && (
+        <div className="border-b border-[#f59e0b]/40 bg-[#f59e0b]/[0.06] px-6 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-mono text-[10px] tracking-[0.15em] text-[#f59e0b]">
+              // FILTER ACTIVE
+            </span>
+            <span className="text-[12px] text-[#e8e6e0] truncate">
+              <span className="text-[#a8abb3]">amplifiers of</span>{" "}
+              <span className="italic">"{amplifierFilter.label}"</span>{" "}
+              <span className="text-[#808389]">
+                ({amplifierFilter.entityIds.length} entities)
+              </span>
+            </span>
+          </div>
+          <button
+            onClick={() => setAmplifierFilter(null)}
+            className="font-mono text-[10px] tracking-wider text-[#f59e0b] border border-[#f59e0b]/40 hover:bg-[#f59e0b]/10 rounded px-2.5 py-1"
+          >
+            CLEAR FILTER ×
+          </button>
+        </div>
+      )}
+
       {/* Content */}
       <div className="flex-1 flex flex-col min-h-[720px]">
         {tab === "graph" && (
@@ -186,6 +216,7 @@ function App() {
             onOpenEntity={setSelectedEntity}
             hoveredEntityId={hoveredEntityId}
             onHover={setHoveredEntityId}
+            amplifierFilter={amplifierFilter?.entityIds ?? null}
           />
         )}
         {tab === "index" && (
@@ -194,28 +225,55 @@ function App() {
             onOpenEntity={setSelectedEntity}
             query={query}
             onQueryChange={setQuery}
+            amplifierFilter={amplifierFilter?.entityIds ?? null}
           />
         )}
         {tab === "funding" && <FundingFlowView onOpenEntity={setSelectedEntity} />}
         {tab === "narratives" && (
-          <NarrativeView activeCluster={activeCluster} onOpenEntity={setSelectedEntity} />
+          <NarrativeView
+            activeCluster={activeCluster}
+            onOpenEntity={setSelectedEntity}
+            amplifierFilter={amplifierFilter?.entityIds ?? null}
+          />
         )}
         {tab === "explainer" && (
           <ExplainerView activeCluster={activeCluster} onOpenEntity={setSelectedEntity} />
         )}
         {tab === "map" && (
-          <GlobalMapView activeCluster={activeCluster} onOpenEntity={setSelectedEntity} />
+          <GlobalMapView
+            activeCluster={activeCluster}
+            onOpenEntity={setSelectedEntity}
+            amplifierFilter={amplifierFilter?.entityIds ?? null}
+          />
         )}
         {tab === "timeline" && (
-          <TimelineView activeCluster={activeCluster} onOpenEntity={setSelectedEntity} />
+          <TimelineView
+            activeCluster={activeCluster}
+            onOpenEntity={setSelectedEntity}
+            onSetAmplifierFilter={(label, entityIds) =>
+              setAmplifierFilter({ label, entityIds })
+            }
+          />
         )}
-        {tab === "signatories" && <SignatoriesView onOpenEntity={setSelectedEntity} />}
+        {tab === "signatories" && (
+          <SignatoriesView
+            onOpenEntity={setSelectedEntity}
+            amplifierFilter={amplifierFilter?.entityIds ?? null}
+          />
+        )}
       </div>
 
       <EntityDetail
         entity={selectedEntity}
         onClose={() => setSelectedEntity(null)}
         onOpenEntity={(e) => setSelectedEntity(e)}
+      />
+
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        onOpenEntity={setSelectedEntity}
+        onNavigate={setTab}
       />
 
       {/* Footer */}
