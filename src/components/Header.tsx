@@ -1,0 +1,36 @@
+import { ENTITIES } from "@/data/entities"
+import { CLUSTERS } from "@/data/clusters"
+
+export default function Header() {
+  const edges = ENTITIES.reduce((acc, e) => acc + e.connections.length, 0) / 2
+  return (
+    <div className="border-b border-[#1f2125] bg-[#0d0e10] sticky top-0 z-30">
+      <div className="px-6 py-3.5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <div className="h-2 w-2 rounded-full bg-[#f59e0b]" />
+            <div className="absolute inset-0 h-2 w-2 rounded-full bg-[#f59e0b] animate-ping opacity-60" />
+          </div>
+          <div className="font-mono text-[11px] tracking-wider text-[#e8e6e0]">
+            ATLAS<span className="text-[#5a5d65]">.</span>AI-SKEPTIC
+            <span className="text-[#5a5d65] ml-2">/ v0.1</span>
+          </div>
+        </div>
+        <div className="font-mono text-[10px] text-[#5a5d65] flex items-center gap-5">
+          <span>
+            <span className="text-[#8a8d96]">{ENTITIES.length}</span> nodes
+          </span>
+          <span>
+            <span className="text-[#8a8d96]">{Math.round(edges)}</span> edges
+          </span>
+          <span>
+            <span className="text-[#8a8d96]">{CLUSTERS.length}</span> clusters
+          </span>
+          <span className="hidden md:inline">
+            last updated <span className="text-[#8a8d96]">2026-04-24</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
