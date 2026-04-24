@@ -53,6 +53,27 @@ export interface Entity {
   sources: Source[]
 }
 
+export type StakeKind =
+  | "publishes-for-revenue"
+  | "ad-driven"
+  | "donor-dependent"
+  | "litigant"
+  | "ex-ai-employer"
+  | "competing-product"
+
+export interface Stake {
+  kind: StakeKind
+  note: string
+}
+
+export interface Narrative {
+  id: string
+  claim: string
+  cluster: Cluster
+  summary: string
+  elevatedBy: string[]
+}
+
 export interface ClusterMeta {
   id: Cluster
   label: string

@@ -19,13 +19,13 @@ export default function ClusterLegend({ activeCluster, onSelect }: Props) {
       <button
         onClick={() => onSelect("all")}
         className={cn(
-          "font-mono text-[10px] tracking-wider px-2.5 py-1.5 rounded border transition-colors",
+          "font-mono text-[11px] tracking-wider px-2.5 py-1.5 rounded border transition-colors",
           activeCluster === "all"
             ? "bg-[#1f2125] border-[#2a2d33] text-[#e8e6e0]"
-            : "bg-transparent border-[#1f2125] text-[#5a5d65] hover:text-[#8a8d96] hover:border-[#2a2d33]"
+            : "bg-transparent border-[#1f2125] text-[#808389] hover:text-[#a8abb3] hover:border-[#2a2d33]"
         )}
       >
-        ALL <span className="text-[#5a5d65] ml-1">{ENTITIES.length}</span>
+        ALL <span className="text-[#808389] ml-1">{ENTITIES.length}</span>
       </button>
       {counts.map((c) => {
         const active = activeCluster === c.id
@@ -34,10 +34,10 @@ export default function ClusterLegend({ activeCluster, onSelect }: Props) {
             key={c.id}
             onClick={() => onSelect(c.id)}
             className={cn(
-              "font-mono text-[10px] tracking-wider px-2.5 py-1.5 rounded border flex items-center gap-1.5 transition-colors",
+              "font-mono text-[11px] tracking-wider px-2.5 py-1.5 rounded border flex items-center gap-1.5 transition-colors",
               active
                 ? "bg-[#1f2125] border-[#2a2d33] text-[#e8e6e0]"
-                : "bg-transparent border-[#1f2125] text-[#5a5d65] hover:text-[#8a8d96] hover:border-[#2a2d33]"
+                : "bg-transparent border-[#1f2125] text-[#808389] hover:text-[#a8abb3] hover:border-[#2a2d33]"
             )}
           >
             <span
@@ -45,7 +45,7 @@ export default function ClusterLegend({ activeCluster, onSelect }: Props) {
               style={{ background: c.color, boxShadow: active ? `0 0 6px ${c.color}` : "none" }}
             />
             {c.label.toUpperCase()}
-            <span className="text-[#5a5d65] ml-1">{c.count}</span>
+            <span className="text-[#808389] ml-1">{c.count}</span>
           </button>
         )
       })}

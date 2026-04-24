@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { ENTITIES } from "@/data/entities"
 import { CLUSTERS, clusterById } from "@/data/clusters"
+import { stakesFor } from "@/data/stakes"
 import type { Entity, Cluster } from "@/types"
 
 interface Props {
@@ -307,6 +308,16 @@ export default function NetworkGraph({
                   {emphasize && (
                     <circle r={n.radius + 6} fill={c.color} opacity={0.18} />
                   )}
+                  {stakesFor(n.entity.id).length > 0 && !dimmed && (
+                    <circle
+                      r={n.radius + 3}
+                      fill="none"
+                      stroke="#f59e0b"
+                      strokeWidth={1.2}
+                      strokeDasharray="2 3"
+                      opacity={0.85}
+                    />
+                  )}
                   <circle
                     r={n.radius}
                     fill={c.color}
@@ -318,10 +329,10 @@ export default function NetworkGraph({
                     <text
                       x={n.radius + 4}
                       y={3}
-                      fontSize={emphasize ? 11 : 9}
+                      fontSize={emphasize ? 13 : 11}
                       fontFamily="Inter, sans-serif"
                       fontWeight={emphasize ? 600 : 400}
-                      fill={emphasize ? "#e8e6e0" : "#8a8d96"}
+                      fill={emphasize ? "#e8e6e0" : "#a8abb3"}
                       opacity={dimmed ? 0 : 1}
                       style={{ paintOrder: "stroke", stroke: "#0d0e10", strokeWidth: 3 }}
                     >
@@ -339,19 +350,19 @@ export default function NetworkGraph({
       <div className="absolute bottom-4 right-4 flex flex-col gap-1.5">
         <button
           onClick={() => setTransform((t) => ({ ...t, k: Math.min(2.5, t.k * 1.2) }))}
-          className="h-8 w-8 rounded bg-[#131518] border border-[#1f2125] text-[#8a8d96] hover:text-[#e8e6e0] hover:border-[#2a2d33] font-mono text-sm"
+          className="h-8 w-8 rounded bg-[#131518] border border-[#1f2125] text-[#a8abb3] hover:text-[#e8e6e0] hover:border-[#2a2d33] font-mono text-sm"
         >
           +
         </button>
         <button
           onClick={() => setTransform((t) => ({ ...t, k: Math.max(0.4, t.k / 1.2) }))}
-          className="h-8 w-8 rounded bg-[#131518] border border-[#1f2125] text-[#8a8d96] hover:text-[#e8e6e0] hover:border-[#2a2d33] font-mono text-sm"
+          className="h-8 w-8 rounded bg-[#131518] border border-[#1f2125] text-[#a8abb3] hover:text-[#e8e6e0] hover:border-[#2a2d33] font-mono text-sm"
         >
           −
         </button>
         <button
           onClick={resetView}
-          className="h-8 w-8 rounded bg-[#131518] border border-[#1f2125] text-[#5a5d65] hover:text-[#e8e6e0] hover:border-[#2a2d33] font-mono text-[9px]"
+          className="h-8 w-8 rounded bg-[#131518] border border-[#1f2125] text-[#808389] hover:text-[#e8e6e0] hover:border-[#2a2d33] font-mono text-[9px]"
           title="Reset view"
         >
           RST
@@ -359,7 +370,7 @@ export default function NetworkGraph({
       </div>
 
       {/* Help overlay */}
-      <div className="absolute bottom-4 left-4 font-mono text-[10px] text-[#5a5d65] pointer-events-none">
+      <div className="absolute bottom-4 left-4 font-mono text-[11px] text-[#808389] pointer-events-none">
         drag to pan · scroll to zoom · click node for detail
       </div>
 
@@ -371,15 +382,15 @@ export default function NetworkGraph({
               className="h-1.5 w-1.5 rounded-full"
               style={{ background: clusterById(hoveredNode.cluster)!.color }}
             />
-            <span className="font-mono text-[9px] tracking-wider uppercase text-[#5a5d65]">
+            <span className="font-mono text-[9px] tracking-wider uppercase text-[#808389]">
               {clusterById(hoveredNode.cluster)!.label}
             </span>
           </div>
           <div className="text-[13px] text-[#e8e6e0] font-medium">{hoveredNode.entity.name}</div>
-          <div className="text-[11px] text-[#8a8d96] mt-1 line-clamp-2">
+          <div className="text-[11px] text-[#a8abb3] mt-1 line-clamp-2">
             {hoveredNode.entity.bio}
           </div>
-          <div className="font-mono text-[9px] text-[#5a5d65] mt-2">
+          <div className="font-mono text-[9px] text-[#808389] mt-2">
             {hoveredNode.entity.connections.length} edges · click for detail
           </div>
         </div>

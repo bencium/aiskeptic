@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { ENTITIES } from "@/data/entities"
 import { CLUSTERS, clusterById } from "@/data/clusters"
+import { stakesFor, STAKE_META } from "@/data/stakes"
 import type { Entity, Cluster, EntityType } from "@/types"
 import { cn } from "@/lib/utils"
 import { ArrowUpDown, Search } from "lucide-react"
@@ -77,32 +78,32 @@ export default function EntityTable({ activeCluster, onOpenEntity, query, onQuer
     <div className="flex flex-col h-full">
       <div className="px-6 pt-4 pb-3 border-b border-[#1f2125] flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[240px] max-w-md">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#5a5d65]" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#808389]" />
           <input
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="grep name / position / affiliation…"
-            className="w-full bg-[#131518] border border-[#1f2125] rounded pl-8 pr-2.5 py-1.5 font-mono text-[11px] text-[#e8e6e0] placeholder:text-[#5a5d65] focus:outline-none focus:border-[#2a2d33]"
+            className="w-full bg-[#131518] border border-[#1f2125] rounded pl-8 pr-2.5 py-1.5 font-mono text-[12px] text-[#e8e6e0] placeholder:text-[#808389] focus:outline-none focus:border-[#2a2d33]"
           />
         </div>
         <div className="flex items-center gap-1">
-          <span className="font-mono text-[10px] text-[#5a5d65] mr-1">TYPE</span>
+          <span className="font-mono text-[11px] text-[#808389] mr-1">TYPE</span>
           {types.map((t) => (
             <button
               key={t}
               onClick={() => setTypeFilter(t)}
               className={cn(
-                "font-mono text-[10px] tracking-wider px-2 py-1 rounded border transition-colors",
+                "font-mono text-[11px] tracking-wider px-2 py-1 rounded border transition-colors",
                 typeFilter === t
                   ? "bg-[#1f2125] border-[#2a2d33] text-[#e8e6e0]"
-                  : "border-transparent text-[#5a5d65] hover:text-[#8a8d96]"
+                  : "border-transparent text-[#808389] hover:text-[#a8abb3]"
               )}
             >
               {t === "all" ? "*" : TYPE_LABELS[t].toUpperCase()}
             </button>
           ))}
         </div>
-        <div className="ml-auto font-mono text-[10px] text-[#5a5d65]">
+        <div className="ml-auto font-mono text-[11px] text-[#808389]">
           {rows.length} / {ENTITIES.length} rows
         </div>
       </div>
@@ -111,7 +112,7 @@ export default function EntityTable({ activeCluster, onOpenEntity, query, onQuer
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-[#0d0e10] border-b border-[#1f2125] z-10">
             <tr className="text-left">
-              <th className="px-6 py-2.5 font-mono text-[9px] tracking-[0.15em] text-[#5a5d65] font-normal w-12">#</th>
+              <th className="px-6 py-2.5 font-mono text-[10px] tracking-[0.15em] text-[#808389] font-normal w-12">#</th>
               <SortHeader label="NAME" active={sortKey === "name"} dir={sortDir} onClick={() => toggleSort("name")} />
               <SortHeader label="TYPE" active={sortKey === "type"} dir={sortDir} onClick={() => toggleSort("type")} />
               <SortHeader
@@ -120,8 +121,11 @@ export default function EntityTable({ activeCluster, onOpenEntity, query, onQuer
                 dir={sortDir}
                 onClick={() => toggleSort("cluster")}
               />
-              <th className="px-3 py-2.5 font-mono text-[9px] tracking-[0.15em] text-[#5a5d65] font-normal">
+              <th className="px-3 py-2.5 font-mono text-[10px] tracking-[0.15em] text-[#808389] font-normal">
                 POSITION (EXCERPT)
+              </th>
+              <th className="px-3 py-2.5 font-mono text-[10px] tracking-[0.15em] text-[#808389] font-normal">
+                STAKES
               </th>
               <SortHeader
                 label="EDGES"
@@ -137,7 +141,7 @@ export default function EntityTable({ activeCluster, onOpenEntity, query, onQuer
                 onClick={() => toggleSort("funding")}
                 align="right"
               />
-              <th className="px-6 py-2.5 font-mono text-[9px] tracking-[0.15em] text-[#5a5d65] font-normal text-right">
+              <th className="px-6 py-2.5 font-mono text-[10px] tracking-[0.15em] text-[#808389] font-normal text-right">
                 CITES
               </th>
             </tr>
@@ -151,34 +155,52 @@ export default function EntityTable({ activeCluster, onOpenEntity, query, onQuer
                   onClick={() => onOpenEntity(e)}
                   className="border-b border-[#1f2125] hover:bg-[#131518] cursor-pointer transition-colors"
                 >
-                  <td className="px-6 py-3 font-mono text-[10px] text-[#5a5d65]">
+                  <td className="px-6 py-3 font-mono text-[11px] text-[#808389]">
                     {String(i + 1).padStart(3, "0")}
                   </td>
                   <td className="py-3 pr-3 text-[#e8e6e0] text-[13px]">
                     <div className="font-medium">{e.name}</div>
-                    <div className="text-[#8a8d96] text-[11px] mt-0.5 line-clamp-1">{e.bio}</div>
+                    <div className="text-[#a8abb3] text-[12px] mt-0.5 line-clamp-1">{e.bio}</div>
                   </td>
-                  <td className="px-3 py-3 text-[#8a8d96] text-[11px]">{TYPE_LABELS[e.type]}</td>
+                  <td className="px-3 py-3 text-[#a8abb3] text-[12px]">{TYPE_LABELS[e.type]}</td>
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-1.5">
                       <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.color }} />
-                      <span className="font-mono text-[10px] text-[#8a8d96] uppercase tracking-wider">
+                      <span className="font-mono text-[11px] text-[#a8abb3] uppercase tracking-wider">
                         {c.label.split(" / ")[0]}
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-[#8a8d96] text-[11px] max-w-md">
+                  <td className="px-3 py-3 text-[#a8abb3] text-[12px] max-w-md">
                     <span className="line-clamp-1 italic">
                       "{e.positions[0] || "—"}"
                     </span>
                   </td>
-                  <td className="px-3 py-3 font-mono text-[11px] text-[#e8e6e0] text-right">
+                  <td className="px-3 py-3">
+                    <div className="flex items-center gap-1">
+                      {stakesFor(e.id).map((s, si) => {
+                        const meta = STAKE_META[s.kind]
+                        const Icon = meta.icon
+                        return (
+                          <span
+                            key={si}
+                            className="h-5 w-5 rounded flex items-center justify-center"
+                            style={{ background: `${meta.tone}22`, color: meta.tone }}
+                            title={`${meta.label}: ${s.note}`}
+                          >
+                            <Icon className="h-3 w-3" />
+                          </span>
+                        )
+                      })}
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 font-mono text-[12px] text-[#e8e6e0] text-right">
                     {e.connections.length}
                   </td>
-                  <td className="px-3 py-3 font-mono text-[11px] text-[#e8e6e0] text-right">
+                  <td className="px-3 py-3 font-mono text-[12px] text-[#e8e6e0] text-right">
                     {e.funding.length}
                   </td>
-                  <td className="px-6 py-3 font-mono text-[11px] text-[#f59e0b] text-right">
+                  <td className="px-6 py-3 font-mono text-[12px] text-[#f59e0b] text-right">
                     {e.sources.length}
                   </td>
                 </tr>
@@ -186,7 +208,7 @@ export default function EntityTable({ activeCluster, onOpenEntity, query, onQuer
             })}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="py-16 text-center font-mono text-[11px] text-[#5a5d65]">
+                <td colSpan={9} className="py-16 text-center font-mono text-[12px] text-[#808389]">
                   no rows match filters
                 </td>
               </tr>
@@ -212,8 +234,8 @@ function SortHeader({ label, active, dir, onClick, align = "left" }: SortHeaderP
       <button
         onClick={onClick}
         className={cn(
-          "font-mono text-[9px] tracking-[0.15em] inline-flex items-center gap-1 transition-colors",
-          active ? "text-[#f59e0b]" : "text-[#5a5d65] hover:text-[#8a8d96]"
+          "font-mono text-[10px] tracking-[0.15em] inline-flex items-center gap-1 transition-colors",
+          active ? "text-[#f59e0b]" : "text-[#808389] hover:text-[#a8abb3]"
         )}
       >
         {label}

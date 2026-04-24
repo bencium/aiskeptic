@@ -12,22 +12,22 @@ export default function Header() {
             <div className="absolute inset-0 h-2 w-2 rounded-full bg-[#f59e0b] animate-ping opacity-60" />
           </div>
           <div className="font-mono text-[11px] tracking-wider text-[#e8e6e0]">
-            ATLAS<span className="text-[#5a5d65]">.</span>AI-SKEPTIC
-            <span className="text-[#5a5d65] ml-2">/ v0.1</span>
+            ATLAS<span className="text-[#808389]">.</span>AI-SKEPTIC
+            <span className="text-[#808389] ml-2">/ v0.1</span>
           </div>
         </div>
-        <div className="font-mono text-[10px] text-[#5a5d65] flex items-center gap-5">
+        <div className="font-mono text-[11px] text-[#808389] flex items-center gap-5">
           <span>
-            <span className="text-[#8a8d96]">{ENTITIES.length}</span> nodes
+            <span className="text-[#a8abb3]">{ENTITIES.length}</span> nodes
           </span>
           <span>
-            <span className="text-[#8a8d96]">{Math.round(edges)}</span> edges
+            <span className="text-[#a8abb3]">{Math.round(edges)}</span> edges
           </span>
           <span>
-            <span className="text-[#8a8d96]">{CLUSTERS.length}</span> clusters
+            <span className="text-[#a8abb3]">{CLUSTERS.length}</span> clusters
           </span>
           <span className="hidden md:inline">
-            last updated <span className="text-[#8a8d96]">2026-04-24</span>
+            last updated <span className="text-[#a8abb3]">2026-04-24</span>
           </span>
         </div>
       </div>
