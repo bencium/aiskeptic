@@ -1,10 +1,10 @@
 # TASK-001: GraphRAG queryable dataset
 
 **Complexity**: Level 4
-**Status**: CREATIVE_COMPLETE
+**Status**: PHASE_1_COMPLETE (1 of 8)
 **Roadmap**: FEAT-001
 **Branch**: feature/FEAT-001-graphrag-queryable-dataset
-**Worktree**: .claude-worktrees/FEAT-001
+**Worktree**: N/A (working in main checkout per human decision; worktree skipped)
 
 ## Task Description
 
@@ -250,6 +250,8 @@ Superseded by the `## Specification` section above (more concrete). Retained her
 | Test framework | **Vitest** + `@testing-library/react` + `happy-dom` | Matches Vite ecosystem; minimal new deps. AC-CITATION-1 is unenforceable without tests, so this is non-negotiable. |
 | Hosting | **Vercel** | Edge Functions for the `/api/ask` runtime; `vercel/og` not needed; Vercel Marketplace gives clean integration with Turso, Neon, Supabase if any of those win the storage Creative. |
 | Auth | **None for v1** | Cost discipline therefore must be enforced at the rate-limit + per-day kill-switch layer (per Bence's `~/.claude/CLAUDE.md` Cost Discipline rule). AC-COST-1 stands; AC-COST-2 (rate-limit) is being added to compensate. |
+| Response cache | **In-memory LRU inside the Edge Function** (revised 2026-04-28; was Vercel KV) | Per maintainer decision after init: avoid closed-source SaaS for ancillary infra. In-memory LRU per Edge runtime is "leaner / easier" for v1. Graduation path = libSQL/Turso (SQLite-shaped, multi-maintainer) if cross-instance cache is genuinely needed. The architecture creative doc has been amended. |
+| Supabase | **Removed** — `src/lib/supabase.ts` deleted, `@supabase/supabase-js` dropped from `package.json` (2026-04-28). | Was dead code from the Claude Ship template. |
 
 These are **locked** for `/banyan-build` — `/banyan-creative` may not revisit them. `/banyan-creative`'s remaining surface is: storage stack, embedding provider, citation-binding algorithm, indexing-pipeline shape, retrieval strategy, answer-surface placement, exact rate-limit numbers.
 
@@ -295,7 +297,7 @@ These are **locked** for `/banyan-build` — `/banyan-creative` may not revisit 
 
 Phase order is intentional: **storage and retrieval before any LLM call**, so AC-CITATION-1 is enforceable from day one of Phase 4 rather than retrofitted.
 
-### Phase 1: Knowledge-graph schema + indexing CLI
+### Phase 1: Knowledge-graph schema + indexing CLI (COMPLETE 2026-04-28)
 - **Components**: `src/server/schema.ts` (graph node/edge types), `scripts/build-index.ts` (CLI), `bun run build:index` script.
 - **Deliverable**: A deterministic graph artifact (`dist/index/graph.json` initially; storage-binary later in Phase 3) emitted from `src/data/*.ts`. No storage stack chosen yet — Phase 1 is portable.
 - **Maps to ACs**: prerequisite for AC-CITATION-1, AC-HAPPY-1/2/3.
@@ -365,18 +367,36 @@ All L4 creative phases complete (2026-04-28).
 
 ---
 
-## Execution State
+## Build Execution State
 
-**Build Status**: IDLE
-**Current Phase**: BUILD (next)
-**Current Step**: Awaiting `/banyan-build TASK-001`
-**Last Completed**: All 3 creative phases
-**Can Resume**: NO
+**Build Status**: RUNNING
+**Current Build**: Phase 1: KG schema + indexing CLI (TASK-001)
+**Build Started**: 2026-04-28
+**Phase Number**: 1 of 8
+**Is Multi-Phase**: YES
 
-### Active Sub-Agents
+### Current Build Step
+**Step**: Step 11 - Phase Git Completion - PENDING
+**Status**: AWAITING ORCHESTRATOR
+**Started**: 2026-04-28
+
+### Completed Steps
+- Step 0 - Parse Task ID: COMPLETE (TASK-001 normalized from `task-001`)
+- Step 0.1 - Resumption check: COMPLETE (no interrupted build, fresh start)
+- Step 0.5 - Git Setup: COMPLETE (worktree check relaxed per human decision; on `feature/FEAT-001-graphrag-queryable-dataset`, working in main checkout at `/Users/bencium/_BANYAN/aiskeptic`)
+- Step 0.6 - Phase Gate: COMPLETE (Implementation Roadmap has 8 phases, all creative phases complete)
+- Step 1 - Read Task Context: COMPLETE (Phase 1 of 8 identified — KG schema + indexing CLI; Level 4)
+- Step 2 - Load Complexity Context: COMPLETE (level4-implementation.md loaded)
+
+### Sub-Agents (creative phase, prior)
 - Architecture Design (Opus): COMPLETE → `memory-bank/creative/TASK-001-graphrag-architecture.md`
 - UI/UX Design (Sonnet): COMPLETE → `memory-bank/creative/TASK-001-graphrag-uiux.md`
 - Algorithm Design (Opus): COMPLETE → `memory-bank/creative/TASK-001-graphrag-algorithm.md`
+
+### Resumption Notes
+**Can Resume**: YES
+**Resume From**: Step 3 (Test Writer)
+**Notes**: Phase 1 deliverables — `src/server/schema.ts`, `scripts/build-index.ts`, `package.json` scripts + Vitest devDeps, `vitest.config.ts`, `src/data/integrity.test.ts`, `src/server/buildIndex.test.ts`. Target ~5 tests for Phase 1 (data integrity baseline + graph schema invariants).
 
 ### Completed Steps
 - 2026-04-28: Task auto-provisioned from FEAT-001 by `/banyan-plan FEAT-001` (entered as `/banyan-plan TASK-001`, redirected per spec auto-provisioning rule)
@@ -387,6 +407,20 @@ All L4 creative phases complete (2026-04-28).
 - 2026-04-28: Step 4 complete — codebase analysis confirmed implementation respects guiding principles with one documented stance-change exception
 - 2026-04-28: Step 5 complete — implementation plan (8 phases) and Test Strategy written; human-locked decisions recorded (stance OK, Vitest, Vercel, no-auth)
 - 2026-04-28: Step 6 complete — validation gate passed (see below)
+- 2026-04-28: Step 3 (Test Writer Agent) complete — 5 tests written: `src/data/integrity.test.ts` (3 tests) + `src/server/buildIndex.test.ts` (2 tests). All passing.
+- 2026-04-28: Step 4 (Coding Agent) complete — `src/server/schema.ts` (CatalogGraph, buildGraph, 130 lines), `scripts/build-index.ts` (Bun CLI), `vitest.config.ts` + test scripts added to package.json.
+- 2026-04-28: Step 5-7 (Integration + Code Review) complete — `bun run build:index` produces 88 nodes / 215 edges / 115 sources; byte-identical across runs. No dangling-id issues in catalog data. Code review: APPROVED-WITH-NOTES (one test script swap applied; vitest env config deferred to Phase 2).
+- 2026-04-28: Step 9 (Documentation Agent — this run) — memory-bank updates: systemPatterns.md GraphRAG section added, techContext.md build commands + artifacts updated, progress.md Phase 1 entry added, TASK-001.md Phase 1 marked complete.
+
+### Phase 1 Build Summary
+**Status**: COMPLETE
+- **Tests**: 5/5 passing
+- **Build**: Clean, no TypeScript errors
+- **Graph artifact**: `dist/index/graph.json` — 88 nodes, 215 edges, 115 sources
+- **Determinism**: Byte-identical output confirmed (two consecutive builds)
+- **Data integrity**: No dangling entity IDs in current catalog
+- **Code review**: APPROVED-WITH-NOTES; test script swap (`--run` flag) applied; per-file vitest env config deferred to Phase 2; event-node deferral documented for Phase 3
+- **Architecture**: `buildGraph()` entry point single-threaded; funding-org nodes auto-generated; edge directions documented for Phase 3+ retrieval
 
 ### Step 6 Validation Gate Result
 

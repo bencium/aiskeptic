@@ -127,3 +127,12 @@ The most useful first test would be a **data-integrity check** — assert that e
 - Don't add unsourced facts — the sourcing rule is the product.
 - Don't modify `baku-inspector-plugin.mjs` or its plugin entry in `vite.config.ts`.
 - Don't modify `src/main.tsx` or `src/index.css` unless adding a top-level provider or theme migration.
+
+## GraphRAG architecture (FEAT-001 in progress)
+
+- **Build-time indexing**: The knowledge graph is computed at build time by `scripts/build-index.ts` from `src/data/*.ts` and emitted to `dist/index/graph.json`. No runtime graph database or inference. `buildGraph()` in `src/server/schema.ts` is the single entry point.
+- **Deterministic output**: `buildGraph()` is deterministic — same input produces byte-identical `JSON.stringify` output. Every iteration sorts on string ids to anchor reproducibility.
+- **Funding edge direction**: `funded-by` edges flow recipient → funder. The field names in `FundingFlow` are misleading (`source`=funder, `target`=recipient); the edge direction inverts this semantic. Phase 3+ retrieval and any future graph traversal must respect: "X is funded by Y" means edge X → Y.
+- **Funding-org nodes**: Organizations referenced only in `FUNDING_FLOWS` (named foundations, VC firms not yet in `ENTITIES`) become `funding-org` nodes, de-duplicated by name. Node count is data-driven, not hardcoded.
+- **Amplified-by edges deferred**: `TLEvent` and `ActivitySpan` are not graph nodes in Phase 1. The `EdgeKind` union reserves `'amplified-by'` for later phases if AC-HAPPY-N retrieval queries surface a need for event-overlap.
+- **Sources allowlist**: `CatalogGraph.sources: Set<string>` is the per-build allowlist of `Source.url` values appearing anywhere in the catalog. This is load-bearing for AC-CITATION-1 (Phase 4): the LLM never sees URLs in prose; the server maps the model's `[NN]` indices only to URLs in this allowlist.
