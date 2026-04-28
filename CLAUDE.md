@@ -1,774 +1,576 @@
-# Claude Ship Development Environment
+# CLAUDE.md
 
-## Your App
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-[Brief non-technical summary of what will be built -- Claude fills this in based on the user's request]
+## What this is
 
-The dev server is running and your app is live in the preview panel. Start building now.
+`atlas.ai-skeptic` — a single-page Vite/React/TypeScript app cataloguing public AI-skeptic figures, outlets, institutes, and unions, and visualizing the relationships between them. Eight tabs over the same dataset: Network Graph, Index Table, Funding Flow, Narratives, Why (explainer), Global Map, Timeline, Signatories.
 
-If the user references a real place, business, or website, feel free to use WebSearch to look up accurate details.
+The app is **fully static** — all data lives in `src/data/*.ts`. There is no backend. `src/lib/supabase.ts` exists from the project template but is not imported by any feature code.
 
-## Comprehensive Mode
+## Commands
 
-If your first message contains a `<comprehensive-mode-instructions>` block, you're in Comprehensive Mode — a thorough multi-phase build. Follow those instructions exactly.
-
-The arc: **interview** the user → run the **`spec` workflow** (writes SPEC.md) → immediately run the **`build` workflow** (reads SPEC.md, builds, reviews, fixes) → **verify the result yourself**. Don't pause for approval between spec and build.
-
-After `build` returns, run `bun run build` and check the preview at localhost:3000 for console errors. The workflow handles construction and review; you handle acceptance. Fix anything broken before telling the user it's done.
-
-Keep your todo list current throughout — the user tracks progress there.
-
-## Dev Server
-
-The dev server runs automatically on **port 3000** and auto-restarts if it crashes.
-
-**CRITICAL: After every file change, check `cat /tmp/vite-dev.log` for errors and fix them before proceeding.** TypeScript has `noUnusedLocals` and `noUnusedParameters` enabled — unused variables and parameters will cause build errors. Prefix unused parameters with `_` to suppress.
-
-**CRITICAL: Before the user deploys, run `bun run build` in the project directory to catch TypeScript errors.** The dev server (`vite dev`) does NOT run `tsc`, so type errors only surface at deploy time. Running `bun run build` preemptively catches these errors so you can fix them before deploy.
-
-**Pre-deploy security scan:** A `security-scan` subagent is available. It checks `/home/claude/project` for dependency CVEs (`bun audit`), hardcoded secrets, missing Supabase RLS, XSS sinks, and Edge Functions that do privileged work (third-party API keys, service role key) without auth. It's read-only and fast (~2–5 min). **Run it only on explicit request** — the UI's security-scan button sends exactly **"Run the security-scan agent to audit my project before I deploy."** When you see that message, invoke the agent via the Agent tool with `subagent_type: security-scan` and no preamble. Do not run it proactively or suggest it unprompted.
-
-The agent ends its report with a fenced ```` ```json ```` block containing `"_marker": "baku-security-scan-result"` — the UI parses this for pass/fail and the "fix it" button. **Relay that JSON block verbatim** at the end of your response (don't rephrase or summarize it away). If the scan failed and the UI sends **"Fix the security scan findings."**, read the findings from the JSON block in your previous turn and patch each one — the `file`, `line`, and `fix_hint` fields tell you where and how.
-
-| Command | What it does |
-|---------|-------------|
-| `cat /tmp/vite-dev.log` | View dev server output and errors |
-| `bun run build` | Run production build (`tsc -b && vite build`) — catches type errors the dev server misses |
-| `supervisorctl -s http://127.0.0.1:9199 status` | Check if dev server is running |
-| `supervisorctl -s http://127.0.0.1:9199 restart vite-dev-server` | Restart dev server |
-| `supervisorctl -s http://127.0.0.1:9199 tail -f vite-dev-server` | Tail logs live |
-
-**CRITICAL — never force-kill processes on port 3000.** Commands like `fuser 3000/tcp | xargs kill`, `lsof -ti:3000 | xargs kill`, or `kill -9` on port-3000 PIDs will kill the preview tunnel — env-manager has a client TCP connection to port 3000 as the HTTP proxy, and `fuser`/`lsof` match client connections, not just listeners. Killing env-manager permanently breaks the preview and the session; there is no in-container recovery. If the dev server is stuck, use **only** `supervisorctl restart vite-dev-server`. Supervisor tracks the correct PID and won't touch the tunnel. If that fails, tell the user the dev server is stuck rather than force-killing.
-
-## Browser Validation
-
-Two tiers of browser tools are available for verifying the running app.
-
-**Tier 1 — `mcp__browser__*` (live preview iframe).** These drive the same preview the user is looking at. Richer UX: the user sees a "Claude is driving" badge while you test. Only works while the user's browser tab is open.
-
-| Tool | Purpose |
-|------|---------|
-| `take_control` | Start a testing session (required before other browser tools) |
-| `release_control` | End the session (required — always pair with take_control) |
-| `screenshot` | Capture what's rendered in the iframe |
-| `get_console_logs` | Read runtime console output (errors, logs, warnings) |
-| `eval_js` | Run JS in the iframe — click buttons, check DOM, probe state. Call `highlight(el)` before interacting so the user sees where. |
-| `refresh_preview` | Reload with fresh credentials — use when other tools fail with auth/timeout errors |
-
-Sequence: `take_control` → test → `release_control`. Don't leave sessions open.
-
-**Tier 2 — `mcp__playwright__*` (headless chromium).** Runs in the container independent of the user's browser. Use when Tier 1 fails or times out (tab closed). Navigate to `http://localhost:3000` and verify with `browser_navigate`, `browser_snapshot`, `browser_take_screenshot`, `browser_click`, `browser_evaluate`, etc.
-
-**Always-available checks** (work regardless of browser state):
-- `cat /tmp/vite-dev.log` — build and HMR errors
-- `bun run build` — TypeScript errors the dev server misses
-
-## Tech Stack
-
-| Tool | Purpose |
-|------|---------|
-| Bun | JavaScript runtime and package manager |
-| React 18 | UI framework |
-| TypeScript | Type safety (strict mode) |
-| Vite | Build tool and dev server |
-| Tailwind CSS | Utility-first styling |
-| shadcn/ui | Component library |
-| lucide-react | Icons |
-| react-router-dom | Page routing |
-| react-hook-form + zod | Form handling and validation |
-| TanStack React Query | Data fetching, caching, mutations |
-| Recharts | Charts and data visualization |
-| Supabase | Backend: database, auth, storage, realtime |
-| sonner | Toast notifications |
-
-Do NOT install alternative frameworks, bundlers, or component libraries.
-
-## Project Structure
-
-```
-baku-inspector-plugin.d.mts # Type declaration for the inspector/console plugin (don't modify)
-baku-inspector-plugin.mjs   # Element inspector + console capture Vite plugin (dev-only, don't modify)
-components.json             # shadcn/ui config (aliases, style, base color)
-index.html                  # HTML entry point — update the <title> once you know what the app is
-package.json                # Dependencies (all pre-installed)
-tailwind.config.js          # Tailwind config with semantic color tokens
-vite.config.ts              # Vite config (port 3000, @/ path alias, inspector plugin)
-tsconfig.json               # TypeScript config (strict mode, @/ path alias)
-public/
-└── clawd.svg               # Clawd pixel-art crab icon (used in the placeholder landing page)
-src/
-├── App.tsx                 # Root component — START HERE
-├── main.tsx                # Entry point with QueryClientProvider (don't modify)
-├── index.css               # Tailwind base + light/dark theme tokens (don't modify)
-├── vite-env.d.ts           # Vite type declarations (don't modify)
-├── components/
-│   └── ui/                 # shadcn/ui components (pre-installed, see list below)
-├── lib/
-│   ├── utils.ts            # cn() class merging helper
-│   ├── queryClient.ts      # TanStack React Query client instance
-│   └── supabase.ts         # Supabase client (reads VITE_SUPABASE_* env vars)
-├── hooks/                  # Custom React hooks (create as needed)
-├── pages/                  # Page components (create as needed)
-└── types/                  # TypeScript interfaces (create as needed)
+```bash
+bun install          # install deps
+bun run dev          # vite dev server (port 3000, falls forward if taken)
+bun run build        # tsc -b && vite build  — only way to catch type errors
+bun run preview      # serve the production build locally
 ```
 
-**Important:**
-- `@/` import alias maps to `./src/` — use for all imports (e.g., `import { cn } from "@/lib/utils"`)
-- `hooks/`, `pages/`, and `types/` directories don't exist yet — create them as needed
-
-### File Contents
-
-These are the current contents of the template files. You should have everything you need here to start building immediately.
-
-**`vite.config.ts`** — Vite config. If you need to modify it, always preserve the `bakuInspectorPlugin()` import and plugin entry.
-```ts
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import bakuInspectorPlugin from './baku-inspector-plugin.mjs'
-import path from 'path'
-
-export default defineConfig({
-  plugins: [react(), bakuInspectorPlugin()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
-  server: {
-    host: '0.0.0.0',
-    port: 3000,
-  },
-})
-```
-
-**`src/App.tsx`** — Placeholder landing page. Replace with the user's app.
-```tsx
-function App() {
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center relative overflow-hidden">
-      {/* Dot grid background */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle, hsl(var(--muted-foreground) / 0.15) 1px, transparent 1px)',
-          backgroundSize: '16px 16px',
-        }}
-      />
-
-      {/* Radial fade — clears dots from center where Clawd sits */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at center, hsl(var(--background)) 0%, hsl(var(--background) / 0.95) 20%, hsl(var(--background) / 0.7) 40%, transparent 70%)',
-        }}
-      />
-
-      <img src="/clawd.svg" alt="" className="relative z-10 h-16 w-auto animate-breathe" />
-    </div>
-  );
-}
-
-export default App
-```
-
-**`src/main.tsx`** — Entry point. **Don't modify.** QueryClientProvider is already set up.
-```tsx
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { QueryClientProvider } from '@tanstack/react-query'
-import { queryClient } from './lib/queryClient'
-import App from './App'
-import './index.css'
-
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </React.StrictMode>,
-)
-```
-
-**`src/lib/utils.ts`** — Class merging helper:
-```ts
-import { type ClassValue, clsx } from 'clsx'
-import { twMerge } from 'tailwind-merge'
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
-```
-
-**`src/lib/queryClient.ts`** — React Query client (already provided to the app tree via main.tsx):
-```ts
-import { QueryClient } from '@tanstack/react-query'
-
-export const queryClient = new QueryClient()
-```
-
-**`src/lib/supabase.ts`** — Supabase client (reads env vars from `.env`):
-```ts
-import { createClient } from '@supabase/supabase-js'
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL ?? ''
-const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
-
-if (!supabaseUrl || !supabaseKey) {
-  console.warn(
-    'Supabase env vars not set — run mcp__supabase__provision_database first. ' +
-    'Queries will fail silently until VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are in .env.'
-  )
-}
-
-export const supabase = createClient(supabaseUrl, supabaseKey, {
-  // PKCE keeps the code_verifier in this iframe's localStorage so a magic-link
-  // ?code= forwarded from the claude.ai session page can only be exchanged by
-  // the iframe that initiated the sign-in.
-  auth: { flowType: 'pkce' },
-})
-```
-
-**`src/index.css`** — Theme tokens. **Don't modify.** Light and dark mode via `.dark` class.
-
-| Token | Light | Dark | Tailwind class |
-|-------|-------|------|----------------|
-| `--background` | white | near-black | `bg-background` / `text-foreground` |
-| `--primary` | near-black navy | near-white | `bg-primary` / `text-primary-foreground` |
-| `--secondary` | light gray | dark gray | `bg-secondary` / `text-secondary-foreground` |
-| `--muted` | light gray | dark gray | `bg-muted` / `text-muted-foreground` |
-| `--accent` | light gray | dark gray | `bg-accent` / `text-accent-foreground` |
-| `--card` | white | near-black | `bg-card` / `text-card-foreground` |
-| `--popover` | white | near-black | `bg-popover` / `text-popover-foreground` |
-| `--destructive` | red | dark red | `bg-destructive` / `text-destructive-foreground` |
-| `--border` | light gray | dark gray | `border-border` |
-| `--input` | light gray | dark gray | `border-input` |
-| `--ring` | dark | light | `ring-ring` |
-
-## Design
-
-Use the **frontend-design** skill when building or redesigning UI. It provides guidelines for typography, color, layout, and motion that produce polished, distinctive interfaces.
-
-## UI Components (shadcn/ui)
-
-Common components are **pre-installed** in `src/components/ui/` -- just import and use them directly. Do NOT run `bunx shadcn add` for these.
-
-### Pre-installed Components
-
-**Layout**: accordion, card, collapsible, resizable, separator, sheet, sidebar, tabs
-**Forms**: button, checkbox, form, input, label, radio-group, select, slider, switch, textarea
-**Feedback**: alert, alert-dialog, dialog, progress, skeleton, sonner, tooltip
-**Navigation**: breadcrumb, command, context-menu, dropdown-menu, menubar, navigation-menu, pagination
-**Data Display**: avatar, badge, popover, table
-**Utility**: scroll-area
-
-### Installing Additional Components
-
-For components not listed above: `bunx --bun shadcn@3.5.1 add <name>`
-
-### Icons
-
-lucide-react is pre-installed. Browse icons at lucide.dev.
-
-```tsx
-import { Search, Plus, Trash2, Settings, ChevronRight } from "lucide-react"
-
-<Button variant="ghost" size="icon">
-  <Search className="h-4 w-4" />
-</Button>
-```
-
-## Styling
-
-### Tailwind Basics
-- Use utility classes, not custom CSS
-- Mobile-first: unprefixed = all sizes, `sm:` = 640px+, `md:` = 768px+, `lg:` = 1024px+
-- Use `cn()` for conditional classes:
-
-```tsx
-import { cn } from "@/lib/utils"
-
-<div className={cn("p-4 rounded-lg", isActive && "bg-primary text-primary-foreground")} />
-```
-
-### Semantic Colors (use these, not raw colors)
-
-Use the Tailwind classes from the theme token table above. Most common:
-- `bg-background` / `text-foreground` — base page colors
-- `bg-primary` / `text-primary-foreground` — primary actions and buttons
-- `bg-muted` / `text-muted-foreground` — secondary/subtle elements
-- `bg-card` / `text-card-foreground` — card surfaces
-- `bg-destructive` — error/danger
-- `border-border` — borders
-- Dark mode: add `dark:` prefix
-
-### Common Patterns
-
-**Centered page layout:**
-```tsx
-<div className="min-h-screen bg-background">
-  <div className="container mx-auto px-4 py-8 max-w-4xl">
-    {/* content */}
-  </div>
-</div>
-```
-
-**Responsive grid:**
-```tsx
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-```
-
-**Sticky header:**
-```tsx
-<header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
-```
-
-**Card with hover:**
-```tsx
-<div className="rounded-lg border bg-card p-6 shadow-sm hover:shadow-md transition-shadow">
-```
-
-## Routing
-
-```tsx
-import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from "react-router-dom"
-
-function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="about" element={<AboutPage />} />
-          <Route path="items/:id" element={<ItemDetailPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  )
-}
-
-// In Layout.tsx, use <Outlet /> to render child routes
-// Use <Link to="/about"> for navigation
-// Use useNavigate() for programmatic navigation
-// Use useParams() to access route params
-```
-
-Deep links like `/game/abc123` work on the deployed app out of the box — the deploy action configures Vercel to fall back to `index.html` for any path that isn't a static asset, so React Router handles routing client-side. You don't need a `vercel.json`.
-
-## Forms with Validation
-
-```tsx
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-
-const schema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email"),
-})
-
-function MyForm() {
-  const form = useForm<z.infer<typeof schema>>({
-    resolver: zodResolver(schema),
-    defaultValues: { name: "", email: "" },
-  })
-
-  function onSubmit(data: z.infer<typeof schema>) {
-    console.log(data)
-    toast.success("Saved!")
-  }
-
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField control={form.control} name="name" render={({ field }) => (
-          <FormItem>
-            <FormLabel>Name</FormLabel>
-            <FormControl><Input {...field} /></FormControl>
-            <FormMessage />
-          </FormItem>
-        )} />
-        <Button type="submit">Save</Button>
-      </form>
-    </Form>
-  )
-}
-```
-
-## Toast Notifications
-
-```tsx
-import { toast } from "sonner"
-
-// In App.tsx, add <Toaster /> from "@/components/ui/sonner"
-toast.success("Saved successfully")
-toast.error("Something went wrong")
-toast("Processing...", { description: "Please wait" })
-```
-
-## Backend (Supabase)
-
-**Default to client-side state.** Most apps don't need a database — use `localStorage` for single-user preferences, `sessionStorage` for tab-scoped state, and `IndexedDB` for larger structured client-side data. Static content and demo apps shouldn't provision infrastructure.
-
-**Provision a database only when the app genuinely needs server-side persistence:** user accounts (Supabase Auth), multi-user shared state, data that must survive across devices, or data that must outlive browser storage.
-
-**If you decide to use Supabase, `mcp__supabase__provision_database` must be the first Supabase-related call you make.** Every other `mcp__supabase__*` tool (`migrate`, `query`, `deploy_function`) and `mcp__secrets__request_secret` (which stores into the project's Edge Function secrets) will fail until the project exists. Don't plan the schema, don't ask the user for API keys — provision first. It creates a Postgres project (~30–60s), writes `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to `.env`, and sets up `.env.local` with `DATABASE_URL`.
-
-### Creating Tables
-
-Use the `migrate` MCP tool for all schema changes. Write your SQL and the tool handles
-migration versioning, execution, and TypeScript type regeneration automatically.
-
-Example SQL for a todos table:
-```sql
-create table public.todos (
-  id uuid default gen_random_uuid() primary key,
-  title text not null,
-  is_complete boolean default false,
-  created_at timestamptz default now()
-);
-alter table public.todos enable row level security;
-create policy "Allow anonymous read" on public.todos for select to anon using (true);
-create policy "Allow anonymous insert" on public.todos for insert to anon with check (true);
-create policy "Allow anonymous update" on public.todos for update to anon using (true) with check (true);
-create policy "Allow anonymous delete" on public.todos for delete to anon using (true);
-```
-
-After migration, TypeScript types are regenerated at `src/lib/database.types.ts`.
-
-**Always enable RLS on every table.** Even for anonymous access, create explicit policies.
-
-### CRUD (supabase-js)
-
-```typescript
-import { supabase } from '@/lib/supabase'
-
-// Read
-const { data, error } = await supabase.from('todos').select('id, title, is_complete')
-// Create
-const { data, error } = await supabase.from('todos').insert({ title }).select()
-// Update
-const { data, error } = await supabase.from('todos').update({ is_complete: true }).eq('id', id)
-// Delete
-const { error } = await supabase.from('todos').delete().eq('id', id)
-```
-
-Always destructure `{ data, error }`. Never ignore errors. Select only the columns you need.
-
-### Auth
-
-```typescript
-const { data, error } = await supabase.auth.signUp({ email, password })
-const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-const { data: { user } } = await supabase.auth.getUser()
-await supabase.auth.signOut()
-supabase.auth.onAuthStateChange((event, session) => { ... })
-```
-
-### Storage
-
-```typescript
-await supabase.storage.from('bucket').upload('path/file.png', file)
-const { data } = supabase.storage.from('bucket').getPublicUrl('path/file.png')
-```
-
-### Realtime
-
-```typescript
-const channel = supabase.channel('my-channel', { config: { private: true } })
-  .on('broadcast', { event: 'item_created' }, (payload) => { ... })
-  .subscribe()
-// Always clean up
-return () => { supabase.removeChannel(channel) }
-```
-
-### Security Rules
-
-- **Never** put `DATABASE_URL` or any password in frontend code
-- **Always** enable Row Level Security (RLS) on every table
-- The `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env` is safe for frontend — security is enforced by RLS
-- Use `(select auth.uid())` in RLS policies when the app has user authentication
-
-For deeper patterns, use the **supabase** skill.
-
-### Secrets and Third-Party API Keys
-
-When you need a third-party API key (Anthropic, OpenAI, Stripe secret key, etc.)
-that must **not** be visible in browser code, use the `request_secret` MCP tool:
+There is no test runner and no lint script. `bun run build` is the type-check.
+
+## Architecture
+
+### Data is the source of truth
+
+Everything user-visible is derived from typed constants in `src/data/`. All structures are defined in `src/types.ts`.
+
+| File | Exports | Notes |
+|------|---------|-------|
+| `entities.ts` | `ENTITIES: Entity[]` | The catalog. Has `id`, `cluster`, `connections: string[]` (peer IDs), `affiliations`, `funding`, `reach`, `sources`. |
+| `clusters.ts` | `CLUSTERS: ClusterMeta[]`, `clusterById()` | Six fixed clusters: `bubble-econ`, `harm-ethics`, `tech-skeptic`, `x-risk`, `labor`, `copyright`. Each has a hex color used everywhere. |
+| `narratives.ts` | `NARRATIVES: Narrative[]` | Each has `elevatedBy: entityId[]`. |
+| `timeline.ts` | `TIMELINE_EVENTS`, `ACTIVITY_SPANS`, `TIMELINE_START`, `TIMELINE_END`, `getIntensity()` | Per-month intensity 0–5 per narrative, computed from events + spans. |
+| `openLetters.ts` | `OPEN_LETTERS` | Cross-letter signatory overlap. `atlasSignatories: entityId[]` plus plain-text external signatories. |
+| `fundingFlows.ts` | `FUNDING_FLOWS` | Source → recipient money flows for the Sankey. |
+| `stakes.ts` | `stakesFor(entityId)`, `STAKE_META` | Documented financial/institutional interests, used for the dashed-ring annotation in graph/map and "Stakes" section in detail. Read the header comment — these are **transparency** flags, not bad-faith flags. |
+| `locations.ts` | per-entity geo | Used only by `GlobalMap`. |
+| `explainers.ts`, `feeds.ts` | Why-tab content | |
+
+**Adding an entity touches multiple files.** A new ID must be referenced consistently from `connections`, `narratives.elevatedBy`, `timeline.amplifierIds`, `openLetters.atlasSignatories`, `stakes.ts`, `locations.ts` as relevant. There is no runtime validation — typos produce silent dangling references.
+
+### Sourcing rule (load-bearing)
+
+Every affiliation, funding entry, and reach figure must link to a public-record `Source` (URL + title). See the header comment in `entities.ts` and the `AboutPanel` in `App.tsx`. Don't add unsourced claims — the app's value depends on this.
+
+### Cross-tab state
+
+`App.tsx` owns the shared state; views are pure read consumers.
+
+- `activeCluster: Cluster | "all"` — set by `ClusterLegend`, filters every view.
+- `selectedEntity: Entity | null` — opens the `EntityDetail` drawer.
+- `query: string` — text filter in the Index Table.
+- `hoveredEntityId` — graph ↔ legend hover sync.
+- `amplifierFilter: { label, entityIds[] } | null` — **the cross-tab "show me everyone who amplified X" mechanism**. Set from `TimelineView` (clicking a landmark event), consumed by Graph / Table / Narratives / Map / Signatories. The orange banner under the tab strip shows it's active.
+- `Cmd+K` opens `CommandPalette` (entities, narratives, events, letters, tab navigation).
+
+### Visual language
+
+The UI **forces dark mode** (`document.documentElement.classList.add("dark")` in `App.tsx`) and uses **hardcoded hex colors** (`#0d0e10` background, `#f59e0b` orange accent, `#1f2125` borders, `#e8e6e0` text, etc.) — not the shadcn semantic tokens in `src/index.css`. This is deliberate; the dossier/terminal aesthetic relies on it. **Don't refactor to `bg-background`/`text-foreground` without asking.** Cluster colors come from `CLUSTERS[].color` and must stay consistent across graph, map, table swatches, and timeline heatmap.
+
+shadcn/ui components in `src/components/ui/` are used (Command, Dialog, etc.) but their theme tokens are bypassed by the app shell.
+
+## Conventions
+
+- Strict TypeScript with `noUnusedLocals` and `noUnusedParameters` — `bun run build` will fail on unused vars. Prefix unused params with `_`.
+- `@/` import alias → `src/`.
+- `cn()` from `@/lib/utils` for conditional classes.
+- Components live in `src/components/*.tsx` (one file per top-level view). Several are 250–450 lines — that's the current ceiling; if a view grows past ~500, split before adding more.
+- `useEffect` is used for keyboard shortcuts and the dark-mode lock; data fetching is not a thing here.
+
+## Don't touch
+
+- `baku-inspector-plugin.mjs` and `baku-inspector-plugin.d.mts` — Vite plugin from the project template; keep the `bakuInspectorPlugin()` import and entry in `vite.config.ts`.
+- `src/main.tsx` and `src/index.css` unless adding a top-level provider or genuinely new theme.
+
+## Related files
+
+- `~/.claude/CLAUDE.md` — Bence's global rules (cost discipline, Haiku-first, ASK FIRST on scope decisions).
+- `~/_BANYAN/CLAUDE.md` — workspace-level conventions (no heredocs in Bash, one command per Bash call, `bun.lock` registry hygiene — this repo's lockfile was previously regenerated against npmjs.org because the original was poisoned with `artifactory.infra.ant.dev` URLs from the Claude Ship sandbox).
+
+---
+
+# Banyan Memory Bank Configuration
+# (Added by /banyan-init)
+
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Memory Bank System
+
+This project uses the **Banyan Memory Bank** system for structured development and task management. All Memory Bank files are located in the `memory-bank/` directory at the project root.
+
+### Core Memory Bank Files
+
+- **`memory-bank/tasks.md`** - Task registry: at-a-glance table of all tasks with phase and status
+- **`memory-bank/tasks/TASK-XXX.md`** - Per-task file: full plan, user journey, implementation roadmap, and live execution state for one task
+- **`memory-bank/progress.md`** - Implementation status and phase completion tracking (only updated by the banyan-archive command)
+- **`memory-bank/projectConfig.md`** - Plugin version tracking and project configuration (auto-managed by `/banyan-init`)
+- **`memory-bank/projectbrief.md`** - Project foundation, objectives, and repository structure
+- **`memory-bank/productBrief.md`** - Product context: key functionality, markets, personas, NFRs, and integrations
+- **`memory-bank/techContext.md`** - Technology stack, infrastructure, component structure, and development commands
+- **`memory-bank/systemPatterns.md`** - System architecture patterns
+- **`memory-bank/roadmap.md`** - Product roadmap with versions, features, and release tracking (required for Level 2-4 tasks)
+- **`memory-bank/creative/TASK-XXX-[feature].md`** - Design decisions, prefixed with task ID
+- **`memory-bank/reflection/reflection-[task].md`** - Task reviews and learnings
+- **`memory-bank/archive/archive-[task].md`** - Completed task archives
+
+### Memory Bank Workflow
+
+When starting work:
+1. **Read `memory-bank/tasks.md`** to see all active tasks and their phases
+2. **Read `memory-bank/tasks/TASK-XXX.md`** for the specific task you are working on — this contains the full plan and current execution state
+3. Consult `memory-bank/techContext.md` for project-specific commands and component structure
+4. **Read `memory-bank/productBrief.md`** to understand product context, personas, and NFRs (especially for Level 2-4 tasks)
+5. Consult task-specific creative or reflection docs if they exist
+
+When working:
+- Update `memory-bank/tasks/TASK-XXX.md` Execution State section as you complete work items or phases; update the `tasks.md` registry row to reflect Phase and Status
+- Update `memory-bank/techContext.md` when adding new technologies, libraries, or infrastructure
+- Update `memory-bank/systemPatterns.md` when introducing new architectural or design patterns (should be done by Document subagent during build iterations)
+- Update `memory-bank/productBrief.md` when adding features, personas, or changing NFRs (should be done by Document subagent during build iterations)
+- Follow the complexity-appropriate workflow (see below)
+
+### 12-Factor App Principles
+
+This project follows [12-Factor App](https://12factor.net/) methodology. Key principles enforced during `/build`:
+
+- **Config in Environment** - Store configuration in environment variables, not code
+- **No Hardcoded Values** - URLs, credentials, feature flags, and settings must be configurable
+- **Dev/Prod Parity** - Use the same configuration approach across all environments
+
+**Detailed instructions** are in the build sub-agent files (`${CLAUDE_PLUGIN_ROOT}/context/agents/build-*.md`) which are loaded during `/banyan-build` execution. This keeps context lean until needed.
+
+### Observability Standards
+
+This project enforces **consistent observability** across all services using OpenTelemetry standards. Key principles enforced during `/build`:
+
+- **OpenTelemetry First** - Use OpenTelemetry SDK for logs, metrics, and traces
+- **Distributed Tracing Always** - Every request must have a traceable transaction ID (W3C Trace Context)
+- **Structured Logging** - JSON format with traceId, spanId, service, level fields
+- **Configuration Over Code** - All observability settings via environment variables (LOG_LEVEL, OTEL_*, etc.)
+- **Reusable Abstractions** - Use common logger library across services
+
+**Environment Variables:**
+| Variable | Purpose |
+|----------|---------|
+| `LOG_LEVEL` | Log verbosity (trace/debug/info/warn/error/fatal) |
+| `LOG_FORMAT` | Output format (json/text) |
+| `LOG_OUTPUT` | Destination (stdout/file/both) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | OpenTelemetry collector endpoint |
+| `OTEL_SERVICE_NAME` | Service identifier for traces |
+| `OTEL_TRACES_SAMPLER_ARG` | Sampling ratio for production |
+
+**Blocking Violations:**
+- `console.log`/`console.error` in production code
+- Missing trace context propagation in HTTP clients
+- Sensitive data in logs (passwords, tokens, PII)
+- Hardcoded log levels or output destinations
+
+**Detailed requirements** are in `${CLAUDE_PLUGIN_ROOT}/context/observability-requirements.md` which is loaded by build agents during `/banyan-build` execution.
+
+### Complexity Levels
+
+Tasks are classified into 4 complexity levels. Complexity is evaluated:
+- During `/banyan-task` for quick tasks
+- During `/banyan-roadmap feature create` for features (stored with feature, inherited by linked tasks)
+- The `/banyan-archive` command should always be used to clean up the environment and get ready for the next development task
+
+See `${CLAUDE_PLUGIN_ROOT}/context/complexity-evaluation.md` for the shared decision tree.
+
+- **Level 1**: Quick fixes, simple bugs
+  - Workflow: `/banyan-task` -> `/banyan-build` -> (optional: `/banyan-reflect`) -> `/banyan-archive`
+  - Does NOT require roadmap feature
+
+- **Level 2**: Simple enhancements
+  - Workflow: `/banyan-roadmap feature create` -> `/banyan-plan` -> `/banyan-build` -> (optional: `/banyan-reflect` -> `/banyan-archive`)
+  - Requires roadmap feature
+
+- **Level 3**: Intermediate features
+  - Workflow: `/banyan-roadmap feature create` -> `/banyan-plan` -> `/banyan-creative` -> `/banyan-build` (per phase) -> `/banyan-reflect` -> `/banyan-archive`
+  - Requires roadmap feature
+
+- **Level 4**: Enterprise/architectural changes
+  - Workflow: `/banyan-roadmap feature create` -> `/banyan-plan` -> `/banyan-creative` -> `/banyan-build` (per phase) -> `/banyan-reflect` -> `/banyan-archive`
+  - Requires roadmap feature
+
+**Key Notes:**
+- **Complexity is stored with features**: When creating a feature in the roadmap, complexity is evaluated and stored. Tasks linked to features inherit this complexity.
+- **Level 1 uses `/banyan-task`**: Quick tasks bypass the roadmap entirely
+- **Level 2-4 use roadmap features**: Create the feature first, then plan and build
+- **Reflection is manual**: Run `/banyan-reflect` after all `/banyan-build` phases complete
+- **Git commits**: Phase commits in `/banyan-build`, reflection commit in `/banyan-reflect`
+- **Archive strategy**: Configured in `projectbrief.md` Git Configuration. Either `push-and-pr` (pushes feature branch + creates PR) or `local-merge` (merges to main locally). These are mutually exclusive.
+
+The current task's complexity level is documented in `memory-bank/tasks/TASK-XXX.md` (inherited from the linked roadmap feature for Level 2-4).
+
+### Product Brief
+
+The **productBrief.md** file captures the business and product context that all agents need to understand. It ensures implementations align with product intentions.
+
+#### Key Sections
+
+| Section | Purpose |
+|---------|---------|
+| **Product Overview** | Name, value proposition, product type, stage |
+| **Key Functionality** | Core capabilities the product provides |
+| **Markets Serviced** | Target industries, geographic focus, market size |
+| **Competitive Landscape** | Competitors and differentiators |
+| **Key Personas** | Primary users, secondary users, administrators with goals and pain points |
+| **User Flows** | Primary flows, onboarding, key workflows |
+| **Success Metrics** | Business, product, and technical KPIs |
+| **Non-Functional Requirements** | Performance, scalability, security, availability, accessibility, i18n |
+| **Integration Points** | External systems, APIs consumed/provided |
+| **Constraints & Risks** | Business/technical constraints, assumptions, risks |
+
+#### When to Use
+
+- **Planning (Level 2-4)**: Read to understand user needs and constraints before planning
+- **Creative phases**: Architecture, UI/UX, and algorithm decisions MUST align with productBrief
+- **Build phase**: Documentation agent updates productBrief when capabilities change
+
+#### Memory Bank Refresh
+
+When running `/banyan-init` on existing repos, a Product Brief Refresh agent reviews the codebase and updates productBrief.md with any changes to:
+- New features or capabilities
+- New user personas or roles
+- Changed non-functional requirements
+- New integrations
+
+### Product Roadmap Management
+
+The project uses a **version-based roadmap** system for tracking features and releases.
+
+#### Roadmap Structure
 
 ```
-mcp__secrets__request_secret(
-  name: "ANTHROPIC_API_KEY",
-  purpose: "Call Claude API to generate AI summaries of blog posts"
-)
+memory-bank/roadmap.md
+├── Summary (statistics)
+├── Versions
+│   ├── next (planning) - Backlog for future features
+│   ├── vX.X.X (active) - Currently being worked on
+│   └── vX.X.X (released) - Deployed, LOCKED
+└── Features
+    └── FEAT-XXX: Feature Name
+        ├── Version assignment
+        ├── Status (planned/in_progress/complete)
+        ├── Complexity (Level 1-4) - Evaluated at feature creation
+        └── Linked tasks (inherit feature complexity)
 ```
 
-The user sees a dialog and enters the key. It's stored in the **Supabase project's
-Edge Function secrets** and accessible only via `Deno.env.get()` inside Edge
-Functions — never in React, never in `.env`, never in this conversation.
+#### Version Lifecycle
 
-**The Supabase project must exist before you call `request_secret`.** The secret
-is written into the project's Edge Function secret store — there is no project
-to write to until `mcp__supabase__provision_database` has run. Provision first,
-then request secrets, then write and deploy the Edge Function.
+1. **planning** - Accepting features, no timeline commitment
+2. **active** - Feature list frozen, target date set
+3. **released** - Deployed, **permanently locked** (no feature changes)
 
-**Before calling `request_secret`**: without login, anyone who reaches the
-deployed URL can invoke the Edge Function and spend the user's API credits.
-**Always ask the user first** — present it as an explicit choice and wait for
-their answer:
+#### Feature Linking (Mandatory for Level 2-4)
 
-> Your \<API name\> key will be stored server-side, but without login anyone
-> who finds the deployed URL can call the function and use your credits.
->
-> - Add login (recommended)
-> - Leave it open — anyone with the URL can use my key
+During `/banyan-plan`, tasks must be linked to roadmap features:
+- **Level 1**: Optional (can skip roadmap linking)
+- **Level 2-4**: Mandatory (prompts to select or create feature)
 
-Then call `request_secret` and build exactly what they chose. Don't skip the
-ask because auth seems obvious from the request — one redundant question is
-cheaper than guessing wrong.
-
-**Name rules**: UPPER_SNAKE_CASE only. Do NOT request `VITE_*` names (public
-config, bundled into browser JS) or `SUPABASE_*` names (reserved).
-
-### Edge Functions (Server-Side Code)
-
-Edge Functions are Deno serverless functions. Use them to call third-party APIs
-with secret keys, or any logic that must not run in the browser.
-
-**Write** the function:
-
-```typescript
-// supabase/functions/summarize/index.ts
-import Anthropic from "npm:@anthropic-ai/sdk";
-
-const client = new Anthropic({
-  apiKey: Deno.env.get("ANTHROPIC_API_KEY"),
-});
-
-Deno.serve(async (req) => {
-  // If the user chose login, verify the caller's JWT here before spending
-  // their API credits — see "Securing Edge Functions That Use Secrets" below.
-  const { text } = await req.json();
-  const msg = await client.messages.create({
-    model: "claude-haiku-4-5-20251001",
-    max_tokens: 1024,
-    messages: [{ role: "user", content: `Summarize: ${text}` }],
-  });
-  return Response.json({ summary: msg.content[0].text });
-});
+When linked, tasks get:
+```markdown
+**Roadmap Link**: FEAT-005
+**Feature Branch**: feature/FEAT-005-newsletter-distribution
 ```
 
-**Deploy** with the MCP tool:
+#### Feature-Based Git Branches
+
+When a task has a roadmap link:
+- **Branch**: `feature/FEAT-XXX-slug` (not `feature/task-XXX`)
+- **Worktree**: `.claude-worktrees/FEAT-XXX` (feature-based)
+- **Sharing**: Multiple tasks can share the same feature worktree
+
+Without a roadmap link (Level 1 or opted-out):
+- **Branch**: `feature/task-XXX` (current behavior)
+- **Worktree**: `.claude-worktrees/task-XXX`
+
+#### Release Locking
+
+Released versions are **permanently locked**:
+- Cannot add features to released versions
+- Cannot remove features from released versions
+- Cannot move features to/from released versions
+
+This preserves release history and prevents accidental modifications.
+
+#### /banyan-roadmap Command Quick Reference
+
+| Operation | Command |
+|-----------|---------|
+| View roadmap | `/banyan-roadmap` |
+| Create feature | `/banyan-roadmap feature create [name]` |
+| Move feature | `/banyan-roadmap feature move FEAT-001 v1.0.0` |
+| Link task | `/banyan-roadmap feature link FEAT-001 TASK-001` |
+| Create version | `/banyan-roadmap version create v1.0.0` |
+| Activate version | `/banyan-roadmap version activate v1.0.0` |
+| Release version | `/banyan-roadmap version release v1.0.0` |
+
+### Progressive Discovery
+
+Do not attempt to load all Memory Bank files at once. Use **progressive discovery**:
+1. Start with `tasks.md` and the relevant `tasks/TASK-XXX.md`
+2. Load other files as needed based on the task
+3. Check for task-specific creative or archive docs if referenced
+
+### Interruption Recovery System
+
+All workflow commands include automatic resumption logic. The `## Execution State` section of `tasks/TASK-XXX.md` is continuously updated with current phase, step, sub-agent statuses, and resumption notes. Commands check this state on startup and resume from the last incomplete step. See command files for step-by-step state tracking requirements.
+
+### Phase Gates & Reference Integrity
+
+Commands enforce workflow prerequisites before proceeding. These are **hard blocks** — the command will STOP with an error and suggested fix if prerequisites are not met. There is no skip option; use `/banyan-task` for quick work that doesn't need the full workflow.
+
+**Phase Gates (hard blocks):**
+
+| Command | Key Preconditions |
+|---------|-------------------|
+| `/banyan-plan` | Task registered in tasks.md |
+| `/banyan-creative` | Plan exists, complexity >= Level 2 |
+| `/banyan-build` | Plan exists, required creative phases complete |
+| `/banyan-reflect` | Build phase completed |
+| `/banyan-archive` | Reflection document exists (Task Archive mode) |
+| `/banyan-verify` | Implementation present (when TASK-XXX provided) |
+
+**Reference Integrity (fail-fast):**
+
+When a command reads a reference to another file (e.g., a task listed in `tasks.md`, a creative doc marked complete in a task file), it verifies the referenced file exists. If a reference is broken, the command stops immediately with an error and suggested fix — it does not silently continue with partial state.
+
+Common reference checks:
+- `tasks.md` registry → `tasks/TASK-XXX.md` file
+- Task file creative phases → `creative/TASK-XXX-*.md` files
+- Task file reflection status → `reflection/reflection-TASK-XXX.md`
+- `roadmap.md` task references → `tasks.md` registry
+
+**Exempt commands**: `/banyan-init` and `/banyan-upgrade` skip all gates (they bootstrap state).
+
+Validation logic: `${CLAUDE_PLUGIN_ROOT}/context/phase-gates.md`
+
+### Claude Commands (Slash Commands)
+
+This project uses structured workflow commands with **progressive context loading** to optimize token usage.
+
+**Commands:** `${CLAUDE_PLUGIN_ROOT}/commands/`
+| Command | Description | When to Use |
+|---------|-------------|-------------|
+| `/banyan-init` | Memory Bank setup | Initialize Memory Bank for a new project |
+| `/banyan-task` | Quick task execution | Level 1 tasks (bug fixes, typos, simple changes) |
+| `/banyan-roadmap` | Product roadmap management | Create features, manage versions (includes complexity evaluation) |
+| `/banyan-plan` | Task planning | Level 2-4 tasks after feature creation |
+| `/banyan-creative` | Design decisions | Level 3-4 tasks requiring design exploration |
+| `/banyan-build` | Code implementation | After planning/creative phases; one phase at a time |
+| `/banyan-reflect` | Task reflection | After all /banyan-build phases complete |
+| `/banyan-archive` | Task archiving + PR creation | After /banyan-reflect completes (mandatory for Level 4) |
+| `/banyan-verify` | Code verification & testing | Ad-hoc verification at any time |
+
+### Command Task ID Argument
+
+All workflow commands require a task ID argument to support parallel task development:
 
 ```
-mcp__supabase__deploy_function(slug: "summarize")
+/banyan-plan TASK-001
+/banyan-creative TASK-001
+/banyan-build TASK-001
+/banyan-reflect TASK-001
+/banyan-archive TASK-001
 ```
 
-**Invoke** from React:
+Use `/banyan-roadmap view` to see all tasks and their current phases.
 
-```typescript
-const { data, error } = await supabase.functions.invoke("summarize", {
-  body: { text: postContent },
-});
+**Workflow by Complexity:**
+- **Level 1:** `/banyan-task` -> `/banyan-build TASK-XXX` -> `/banyan-reflect TASK-XXX` (optional) -> `/banyan-archive TASK-XXX`
+- **Level 2:** `/banyan-roadmap feature create` -> `/banyan-plan TASK-XXX` -> `/banyan-build TASK-XXX` -> `/banyan-reflect TASK-XXX` (optional) -> `/banyan-archive TASK-XXX`
+- **Level 3:** `/banyan-roadmap feature create` -> `/banyan-plan TASK-XXX` -> `/banyan-creative TASK-XXX` -> `/banyan-build TASK-XXX` (per phase) -> `/banyan-reflect TASK-XXX` -> `/banyan-archive TASK-XXX`
+- **Level 4:** `/banyan-roadmap feature create` -> `/banyan-plan TASK-XXX` -> `/banyan-creative TASK-XXX` -> `/banyan-build TASK-XXX` (per phase) -> `/banyan-reflect TASK-XXX` -> `/banyan-archive TASK-XXX`
+
+**Multi-Phase Implementation Workflow:**
+
+For tasks with multiple implementation phases (common in Level 3-4):
+
+```
+/banyan-roadmap feature create -> /banyan-plan -> /banyan-creative
+    |
+    v
+    Phase 1: /banyan-build -> STOP (human reviews)
+    |
+    v
+    Phase 2: /banyan-build -> STOP (human reviews)
+    |
+    v
+    Phase N: /banyan-build -> STOP (human reviews)
+    |
+    v
+    /banyan-reflect (create reflection document + commit)
+    |
+    v
+    /banyan-archive (push & PR, or local merge - based on project config)
 ```
 
-**Streaming (LLM output word-by-word):** `supabase.functions.invoke()` buffers
-the full response before returning — it can't stream. Use raw `fetch()` to read
-the response stream directly. Raw `fetch()` is a cross-origin browser request,
-so the function **must** handle CORS or the browser blocks the preflight. Include
-these headers from the start — don't discover it via a CORS error after deploy.
+**What Happens in Each Command:**
+- **/banyan-build**: Implements ONE phase, commits to feature branch, STOPS
+- **/banyan-reflect**: Creates reflection document, commits to feature branch
+- **/banyan-archive**: Either pushes feature branch + creates PR, or merges to main locally (configured per project)
 
-```typescript
-// supabase/functions/chat/index.ts
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+**Key Points:**
+- `/banyan-build` works on ONE implementation phase at a time
+- After each `/banyan-build`, human reviews before proceeding
+- `/banyan-reflect` is run MANUALLY after all phases complete
+- `/banyan-archive` uses the **Archive Strategy** from `projectbrief.md` to decide between push+PR or local merge (never both)
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-  // ... build a ReadableStream from the LLM response ...
-  return new Response(stream, {
-    headers: { ...cors, "Content-Type": "text/event-stream" },
-  });
-});
+### Progressive Context Loading
+
+Commands use a **two-tier system** to minimize token usage: **command files** (`${CLAUDE_PLUGIN_ROOT}/commands/`) contain minimal routing logic, while **context files** (`${CLAUDE_PLUGIN_ROOT}/context/`) contain detailed instructions loaded only when needed. Each command tells you which context file to read based on the complexity level in `memory-bank/tasks/TASK-XXX.md`.
+
+### Model Selection Strategy
+
+Different commands and sub-agents use different Claude models optimized for cost and performance. See `${CLAUDE_PLUGIN_ROOT}/context/model-selection-strategy.md` for details. Key principle: Haiku for simple tasks, Sonnet for coding, Opus for complex planning/architecture.
+
+### Sub-Agent Architecture
+
+The `/banyan-plan`, `/banyan-creative`, and `/banyan-build` commands use **sub-agent delegation** to prevent context window overflow. Each command spawns specialized sub-agents via the Task tool, with full methodology files in `${CLAUDE_PLUGIN_ROOT}/agents/`. Sub-agents work independently and write outputs to `memory-bank/`. See the respective command files for details.
+
+**Planning agents:**
+- **Spec Writer Agent** (Sonnet for L2-L3, Opus for L4) — Reads product context and codebase, generates feature specification with invocation method, success criteria, and acceptance criteria. Replaces manual Q&A with an agent-drafted spec for human review.
+
+### Process Management for Parallel Agents
+
+When multiple agents run in parallel, they MUST use PID-based process control (never pattern-based kills like `pkill -f`). See `${CLAUDE_PLUGIN_ROOT}/context/process-management.md` for details.
+
+### Tool Usage Rules
+
+Claude Code and all sub-agents MUST follow these rules to avoid unnecessary permission prompts and keep the workflow smooth:
+
+**File creation:**
+- **NEVER** use `cat << EOF`, `cat << 'EOF'`, or `echo >` heredocs in Bash to create or write files. Use the **Write** tool instead.
+- **NEVER** use `sed`, `awk`, or stream editors to modify files. Use the **Edit** tool instead.
+
+**Bash commands — ONE command per Bash call:**
+- **NEVER chain independent commands with `&&`, `;`, or `||`** in a single Bash call. Each command MUST be a separate Bash tool call.
+- **NEVER prefix a command with `cd dir &&`**. Instead, use absolute paths, `-chdir` flags, or the `-C` flag (e.g., `git -C /path/to/repo status`).
+- When you need to create a file and then run a command on it, use **two separate tool calls**: a Write call to create the file, then a Bash call to run the command.
+- Do not pipe file contents through Bash when a dedicated tool exists (e.g., use Read instead of `cat`, Grep instead of `grep`).
+- Independent commands in separate Bash calls can run in **parallel**, which is faster than chaining.
+
+```
+BAD (chained — triggers permission prompt, blocks execution):
+  Bash: cd /project && terraform -chdir=modules/lambda test 2>&1 && terraform -chdir=modules/sns test 2>&1
+
+GOOD (separate calls — each matches permission patterns, can run in parallel):
+  Bash call 1: terraform -chdir=/project/modules/lambda test 2>&1
+  Bash call 2: terraform -chdir=/project/modules/sns test 2>&1
+
+BAD (cd && git — triggers "compound commands with cd and git require approval"):
+  Bash: cd /path/to/repo && git status | grep -E "modified:|new file:"
+
+GOOD (git -C flag — matches Bash(git -C *) permission pattern):
+  Bash: git -C /path/to/repo status | grep -E "modified:|new file:"
+
+BAD (cd && npm — doesn't match Bash(npm *)):
+  Bash: cd /path/to/project && npm test 2>&1
+
+GOOD (use absolute path or run from correct directory):
+  Bash: npm test --prefix /path/to/project 2>&1
 ```
 
-```typescript
-// React side — raw fetch, read the stream
-const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`, {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({ prompt }),
-});
-const reader = res.body!.getReader();
+**Why this matters:**
+- Permission patterns like `Bash(terraform *)` only match commands that **start with** `terraform`. A chained command like `cd dir && terraform test` starts with `cd`, so it matches nothing and triggers a manual approval prompt.
+- Single-purpose commands match the pre-approved permission patterns in `.claude/settings.local.json`
+- Heredocs and chained commands look like arbitrary shell execution to the permission system
+- This keeps both sequential and parallel workflows flowing without human interruption
+
+**Preserve output from expensive commands — never discard and re-run:**
+- When running commands that are slow (>30s), expensive, or produce diagnostic output you may need to analyze (test suites, builds, linters, infrastructure commands), **always `tee` the full output to a log file**.
+- **NEVER** pipe long-running command output through `tail`, `head`, `grep`, or other filters that discard the full output. If you need a summary, tee first and then read/grep the log file separately.
+- Use `.claude-logs/` at the project root for log files. Create the directory if it doesn't exist. Name files descriptively: `.claude-logs/{command}-{timestamp}.log` (e.g., `.claude-logs/terraform-test-20260314-1423.log`).
+- After the command completes, use Read or Grep on the log file for analysis — do not re-run the command.
+- Clean up `.claude-logs/` at the end of each `/banyan-build` or `/banyan-archive` cycle, or when log files are no longer needed.
+- Add `.claude-logs/` to `.gitignore` if not already present.
+
+```
+BAD (output lost — must re-run 8-minute test to see failures):
+  Bash: terraform -chdir=/project test 2>&1 | tail -5
+
+GOOD (full output preserved, summary still visible):
+  Bash: mkdir -p .claude-logs
+  Bash: terraform -chdir=/project test 2>&1 | tee .claude-logs/terraform-test-20260314-1423.log | tail -20
+  # Later, to analyze failures:
+  Grep: pattern="FAIL\|Error\|failed" path=".claude-logs/terraform-test-20260314-1423.log"
+
+GOOD (background command with full capture):
+  Bash (run_in_background): terraform -chdir=/project test 2>&1 | tee .claude-logs/terraform-test-20260314-1423.log
+  # When notified of completion, read the log:
+  Read: .claude-logs/terraform-test-20260314-1423.log
 ```
 
-Shared code across functions goes in `supabase/functions/_shared/`.
-Use `npm:` prefix for npm packages (e.g., `import z from "npm:zod"`).
+**Why this matters:**
+- Re-running a command just to see its output wastes minutes of wall-clock time and burns tokens/compute for zero new information.
+- Captured logs enable parallel analysis — you can grep for different failure patterns without waiting for another full run.
+- This is especially critical for infrastructure tests (Terraform, integration suites) where a single run can take 5-15+ minutes.
 
-### Securing Edge Functions That Use Secrets
+### Continuous Learning System
 
-If the user chose login when you asked (see **Secrets and Third-Party API Keys**
-above), do both of these:
+This project uses **automatic pattern extraction** from task reflections to improve future tasks.
 
-1. **Gate the app behind Supabase Auth.** Add signup/signin (see the Auth section
-   above). Protect the routes that invoke the function.
+**How it works:**
+1. After `/banyan-reflect`, actionable learnings are extracted into `memory-bank/agent-rules/_learned/` as low-priority agent rules
+2. Rules are organized by **topic** (e.g., `error-handling.md`, `testing-patterns.md`) — not per-task
+3. New learnings amend existing topic files when possible (consolidate-first)
+4. Rules are automatically loaded by sub-agents via the standard agent-rules system
+5. Rules reinforced across multiple tasks are promoted to higher priority
+6. Rules never reinforced expire after 90 days
+7. During `/banyan-archive`, consolidation merges overlapping rules and prunes stale ones
 
-2. **Verify the caller's JWT inside the function.** The Supabase client forwards
-   the user's token automatically; check it before doing the secret-using work:
+**Files:**
+- `memory-bank/agent-rules/_learned/*.md` - Auto-generated rules (topic-scoped, terse bullet directives)
+- `memory-bank/learning-log.md` - Chronological record of all learning events
+- `memory-bank/learning-metrics.md` - Configuration and effectiveness tracking
 
-   ```typescript
-   import { createClient } from "jsr:@supabase/supabase-js@2";
+**For humans:**
+- Auto-generated rules start at `low` priority — they never override your human-authored rules
+- Review `learning-log.md` periodically to see what the system is learning
+- Promote useful rules by changing their priority to `medium` or `high`
+- Delete incorrect rules by removing the file (or specific bullets) and running `/banyan-rules-index`
+- Adjust thresholds in `learning-metrics.md` Configuration section
+- Max 10 learned rule files enforced — the system consolidates aggressively to prevent sprawl
 
-   Deno.serve(async (req) => {
-     const authHeader = req.headers.get("Authorization");
-     if (!authHeader) {
-       return new Response("Missing auth header", { status: 401 });
-     }
-     const supabase = createClient(
-       Deno.env.get("SUPABASE_URL")!,
-       Deno.env.get("SUPABASE_ANON_KEY")!,
-       { global: { headers: { Authorization: authHeader } } },
-     );
-     const { data: { user }, error } = await supabase.auth.getUser();
-     if (error || !user) {
-       return new Response("Unauthorized", { status: 401 });
-     }
-     // ... proceed with the secret-using logic
-   });
-   ```
+### User-Supplied Agent Rules
 
-## Data Fetching
+Projects can define custom agent rules in `memory-bank/agent-rules/` that get loaded contextually based on file patterns, paths, or topics.
 
-Use **TanStack React Query** for all data fetching. It handles caching, loading states, errors, and background refetching automatically.
-
-### With Supabase (for persistent data)
-
-```typescript
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { supabase } from '@/lib/supabase'
-
-function useTodos() {
-  return useQuery({
-    queryKey: ['todos'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('todos').select('id, title, is_complete')
-      if (error) throw error
-      return data
-    },
-  })
-}
-
-function useCreateTodo() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (title: string) => {
-      const { error } = await supabase.from('todos').insert({ title })
-      if (error) throw error
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['todos'] }),
-  })
-}
-
-// Usage in component
-const { data: todos, isLoading } = useTodos()
-const createTodo = useCreateTodo()
-if (isLoading) return <Skeleton className="h-32 w-full" />
+**Directory Structure:**
+```
+memory-bank/
+├── agent-rules/                    # User-created rule files
+│   ├── base-standards.md           # globs: ["**/*"], priority: high
+│   ├── typescript.md               # globs: ["*.ts", "*.tsx"]
+│   ├── testing.md                  # globs: ["*.test.*"]
+│   └── [module]-rules.md           # paths: ["src/[module]/"]
+└── agent-rules-index.md            # Auto-generated by /banyan-rules-index
 ```
 
-### With external APIs
+**Rule File Format:**
+```markdown
+---
+name: TypeScript Standards
+globs: ["*.ts", "*.tsx"]
+paths: ["src/"]
+topics: ["typescript", "frontend"]
+priority: medium  # low | medium | high | critical
+---
 
-```typescript
-const { data } = useQuery({
-  queryKey: ['weather', city],
-  queryFn: () => fetch(`https://api.example.com/weather?q=${city}`).then(r => r.json()),
-})
+# Your instructions here...
 ```
 
-Extract data-fetching logic into custom hooks in `src/hooks/`. Never put Supabase queries directly in component bodies.
+**How It Works:**
+1. Run `/banyan-rules-index` to scan rules and generate the index
+2. `/banyan-plan`, `/banyan-creative`, and `/banyan-build` auto-check if reindex is needed
+3. Sub-agents load matching rules based on files they're working on
+4. Higher priority rules win on conflicts
 
-## State Management
+**Priority Levels:**
+| Level | Use Case |
+|-------|----------|
+| `low` | General suggestions |
+| `medium` | Language/domain standards (default) |
+| `high` | Project-specific overrides |
+| `critical` | Security/compliance requirements |
 
-Use React hooks. No external state libraries needed.
+**Index Validation:**
+- Detects context overload (too many rules matching same files)
+- Detects conflicts between rules
+- **Rejects unsafe rules** (non-dev instructions, prompt injection attempts)
 
-```tsx
-const [items, setItems] = useState<Item[]>([])
-
-// Add
-setItems(prev => [...prev, newItem])
-
-// Remove
-setItems(prev => prev.filter(item => item.id !== id))
-
-// Update
-setItems(prev => prev.map(item => item.id === id ? { ...item, ...updates } : item))
-```
-
-## Dark Mode
-
-```tsx
-function ThemeToggle() {
-  const [dark, setDark] = useState(false)
-
-  const toggle = () => {
-    document.documentElement.classList.toggle("dark")
-    setDark(d => !d)
-  }
-
-  return (
-    <Button variant="ghost" size="icon" onClick={toggle}>
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-    </Button>
-  )
-}
-```
-
-## TypeScript
-
-- Type all component props with interfaces
-- Use `React.ReactNode` for children props
-- Use `React.ChangeEvent<HTMLInputElement>` for event handlers
-- Use `React.FormEvent<HTMLFormElement>` for form submit
-- Use `useRef<HTMLInputElement>(null)` for typed refs
-
-## DO NOT
-
-- Install alternative bundlers, CSS frameworks, or component libraries
-- Modify main.tsx or index.css unless necessary
-- Delete or modify `baku-inspector-plugin.mjs` or `baku-inspector-plugin.d.mts` — they provide the element inspector and console capture integration
-- Remove the `bakuInspectorPlugin()` import or plugin entry from `vite.config.ts`
-- Use inline styles -- use Tailwind
-- Use class components -- use function components with hooks
-- Ignore TypeScript errors -- fix them
-- Put DATABASE_URL or secrets in frontend code
-- Read or echo the contents of `.env` or `.env.local`
-- Inline third-party API key values in code -- use `Deno.env.get()` in Edge Functions
-- Call `request_secret` without first asking the user whether they want login
-- Call `request_secret` or any `mcp__supabase__*` tool before `mcp__supabase__provision_database` — the project doesn't exist yet
-- Create components over 300 lines -- split them
-- Embed Supabase queries directly in components -- use custom hooks
-
-## DO
-
-- Update the `<title>` in `index.html` to match the app you're building
-- Use shadcn/ui components for consistent UI
-- Use Tailwind semantic colors for dark mode support
-- Keep components small and focused
-- Use TypeScript interfaces for all data shapes
-- Use responsive design (mobile-first)
-- Handle loading and error states in data-fetching components
-- Enable RLS on every Supabase table
-- Wrap data fetching in custom hooks using TanStack Query
-- Use the **supabase** skill for advanced database patterns
-- Use `import type` for type-only imports
-- Use `mcp__secrets__request_secret` when you need a third-party API key
-- Write Edge Functions for server-side logic (API calls with secrets, webhooks)
-- Ask the user about login before every `request_secret` call; build auth if they choose it
+**Full documentation**: See `${CLAUDE_PLUGIN_ROOT}/docs/agent-rules-examples.md`

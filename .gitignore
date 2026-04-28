@@ -21,3 +21,8 @@ vite.config.d.ts
 .playwright-mcp/
 test-results/
 playwright-report/
+
+# Claude Code session data and logs
+.claude/
+.claude-logs/
+.agent-logs/
